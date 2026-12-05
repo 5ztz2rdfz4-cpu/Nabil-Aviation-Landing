@@ -1,0 +1,5 @@
+# Large intermediate media (rebuild with scripts/prepare_footage.sh)
+hyperframes/assets/landing.mp4
+hyperframes/.hyperframes/
+hyperframes/renders/
+node_modules/
