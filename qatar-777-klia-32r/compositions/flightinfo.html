@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: "Inter", sans-serif;
+    }
+    #fi-scrim {
+      position: absolute;
+      left: 0;
+      top: 920px;
+      width: 1080px;
+      height: 1000px;
+      background: linear-gradient(0deg, rgba(8, 12, 22, 0.6) 0%, rgba(8, 12, 22, 0.3) 55%, rgba(8, 12, 22, 0) 100%);
+    }
+    #fi-card {
+      position: absolute;
+      left: 84px;
+      top: 1052px;
+      width: 900px;
+      padding: 34px 42px 30px 46px;
+      border-radius: 22px;
+      background: rgba(22, 30, 46, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    #fi-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 7px;
+      height: 100%;
+      background: var(--accent, #f28c28);
+      transform-origin: 50% 0;
+    }
+    #fi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    #fi-title {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+    #fi-spotted {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.3em;
+      color: var(--accent, #f28c28);
+    }
+    .fi-row {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+    }
+    .fi-cell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .fi-label {
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: 0.26em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .fi-value {
+      margin-top: 8px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 40px;
+      letter-spacing: 0.01em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .fi-accent { color: var(--accent, #f28c28); }
+  </style>
+  <div id="root" data-composition-id="flightinfo" data-width="1080" data-height="1920">
+    <div id="fi-layer" class="clip" data-start="0" data-duration="6.4">
+      <div id="fi-scrim"></div>
+      <div id="fi-card">
+        <div id="fi-bar"></div>
+        <div id="fi-head">
+          <span id="fi-title">FLIGHT INFO</span>
+          <span id="fi-spotted">SPOTTED</span>
+        </div>
+        <div id="fi-r1" class="fi-row">
+          <div class="fi-cell">
+            <span class="fi-label">AIRCRAFT</span>
+            <span id="fi-aircraft" class="fi-value">Boeing 777-300ER</span>
+          </div>
+        </div>
+        <div id="fi-r2" class="fi-row">
+          <div class="fi-cell">
+            <span class="fi-label">REGISTRATION</span>
+            <span id="fi-reg" class="fi-value fi-accent">A7-BEN</span>
+          </div>
+          <div class="fi-cell">
+            <span class="fi-label">RUNWAY</span>
+            <span id="fi-rwy" class="fi-value">32R · KLIA</span>
+          </div>
+        </div>
+        <div id="fi-r3" class="fi-row">
+          <div class="fi-cell">
+            <span class="fi-label">AIRLINE</span>
+            <span id="fi-airline" class="fi-value">Qatar Airways</span>
+          </div>
+          <div class="fi-cell">
+            <span class="fi-label">ENGINES</span>
+            <span id="fi-engines" class="fi-value">2× GE90-115B</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#fi-scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+    tl.fromTo("#fi-card", { y: 90, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.15);
+    tl.fromTo("#fi-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: "power3.out" }, 0.45);
+    tl.fromTo("#fi-head", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 0.45);
+    tl.fromTo("#fi-r1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 0.73);
+    tl.fromTo("#fi-r2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 0.98);
+    tl.fromTo("#fi-r3", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 1.23);
+    tl.fromTo("#fi-spotted", { opacity: 1 }, { opacity: 0.35, duration: 0.45, ease: "sine.inOut", repeat: 9, yoyo: true, immediateRender: false }, 1.4);
+    // Out
+    tl.fromTo("#fi-card", { y: 0, opacity: 1 }, { y: 60, opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, 5.85);
+    tl.fromTo("#fi-scrim", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.in", immediateRender: false }, 5.85);
+    window.__timelines["flightinfo"] = tl;
+  </script>
+</template>

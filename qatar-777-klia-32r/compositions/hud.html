@@ -1,0 +1,118 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: "Inter", sans-serif;
+    }
+    .hud-corner {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-color: rgba(255, 255, 255, 0.78);
+      border-style: solid;
+      border-width: 0;
+    }
+    #hud-c-tl { left: 56px; top: 150px; border-top-width: 3px; border-left-width: 3px; }
+    #hud-c-tr { left: 968px; top: 150px; border-top-width: 3px; border-right-width: 3px; }
+    #hud-c-bl { left: 56px; top: 1714px; border-bottom-width: 3px; border-left-width: 3px; }
+    #hud-c-br { left: 968px; top: 1714px; border-bottom-width: 3px; border-right-width: 3px; }
+
+    #hud-loc {
+      position: absolute;
+      left: 96px;
+      top: 226px;
+      height: 60px;
+      padding: 0 26px 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 30px;
+      background: rgba(18, 26, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: 0.22em;
+      white-space: nowrap;
+    }
+    #hud-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent, #f28c28);
+      box-shadow: 0 0 12px var(--accent, #f28c28);
+    }
+    #hud-brand {
+      position: absolute;
+      left: 668px;
+      top: 196px;
+      height: 120px;
+      width: 316px;
+      padding: 0 8px 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 60px;
+      background: rgba(18, 26, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    #hud-brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1;
+    }
+    #hud-brand-name {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+    #hud-brand-sub {
+      margin-top: 6px;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.28em;
+      color: var(--accent, #f28c28);
+    }
+    #hud-brand-logo {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+    }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1080" data-height="1920">
+    <div id="hud-layer" class="clip" data-start="0" data-duration="24.45" data-layout-allow-overlap>
+      <div id="hud-c-tl" class="hud-corner"></div>
+      <div id="hud-c-tr" class="hud-corner"></div>
+      <div id="hud-c-bl" class="hud-corner"></div>
+      <div id="hud-c-br" class="hud-corner"></div>
+      <div id="hud-loc"><span id="hud-dot"></span><span id="hud-loc-text">KLIA · RWY 32R</span></div>
+      <div id="hud-brand">
+        <div id="hud-brand-text">
+          <span id="hud-brand-name">NABIL</span>
+          <span id="hud-brand-sub">AVIATION</span>
+        </div>
+        <img id="hud-brand-logo" src="assets/img/nabil-logo.png" alt="Nabil Aviation" />
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#hud-c-tl", { x: -30, y: -30, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.05);
+    tl.fromTo("#hud-c-tr", { x: 30, y: -30, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.fromTo("#hud-c-bl", { x: -30, y: 30, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.15);
+    tl.fromTo("#hud-c-br", { x: 30, y: 30, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.2);
+    tl.fromTo("#hud-loc", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.25);
+    tl.fromTo("#hud-brand", { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.3);
+    tl.fromTo("#hud-brand-logo", { rotation: -90, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.8, ease: "back.out(1.6)" }, 0.35);
+    // Blinking "live" dot: finite repeats, a function of time only.
+    tl.fromTo("#hud-dot", { opacity: 1 }, { opacity: 0.25, duration: 0.5, ease: "sine.inOut", repeat: 45, yoyo: true }, 0.8);
+    // Fade everything before the outro.
+    tl.fromTo("#hud-layer > *", { opacity: 1 }, { opacity: 0, duration: 0.55, ease: "power2.in", immediateRender: false }, 23.75);
+    window.__timelines["hud"] = tl;
+  </script>
+</template>

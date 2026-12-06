@@ -1,0 +1,97 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #title-scrim {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1080px;
+      background: linear-gradient(180deg, rgba(8, 12, 22, 0.62) 0%, rgba(8, 12, 22, 0.5) 70%, rgba(8, 12, 22, 0) 100%);
+    }
+    #title-kicker {
+      position: absolute;
+      left: 112px;
+      top: 404px;
+      font-family: "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.3em;
+      color: rgba(255, 255, 255, 0.86);
+      white-space: nowrap;
+    }
+    #title-rule {
+      position: absolute;
+      left: 112px;
+      top: 456px;
+      width: 120px;
+      height: 5px;
+      background: var(--accent, #f28c28);
+      transform-origin: 0 50%;
+    }
+    .title-word {
+      position: absolute;
+      left: 106px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 148px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+    #title-w1 { top: 492px; color: #fff; }
+    #title-w2 { top: 640px; color: var(--accent, #f28c28); }
+    .title-mask {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      height: 148px;
+      overflow: hidden;
+    }
+    #title-m1 { top: 482px; }
+    #title-m2 { top: 630px; }
+    #title-m1 .title-word, #title-m2 .title-word { top: 10px; }
+    #title-sub {
+      position: absolute;
+      left: 112px;
+      top: 812px;
+      font-family: "Inter", sans-serif;
+      font-weight: 400;
+      font-size: 32px;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1080" data-height="1920">
+    <div id="title-layer" class="clip" data-start="0" data-duration="5.4">
+      <div id="title-scrim"></div>
+      <div id="title-kicker">KUALA LUMPUR INTERNATIONAL AIRPORT</div>
+      <div id="title-rule"></div>
+      <div id="title-m1" class="title-mask" data-layout-allow-overflow><div id="title-w1" class="title-word">FINAL</div></div>
+      <div id="title-m2" class="title-mask" data-layout-allow-overflow><div id="title-w2" class="title-word">APPROACH</div></div>
+      <div id="title-sub">Runway 32R&nbsp;&nbsp;·&nbsp;&nbsp;Sepang, Malaysia</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#title-scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+    tl.fromTo("#title-kicker", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.9, ease: "power3.out" }, 0.1);
+    tl.fromTo("#title-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.3);
+    tl.fromTo("#title-w1", { yPercent: 105 }, { yPercent: 0, duration: 0.7, ease: "power4.out" }, 0.25);
+    tl.fromTo("#title-w2", { yPercent: 105 }, { yPercent: 0, duration: 0.7, ease: "power4.out" }, 0.42);
+    tl.fromTo("#title-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 1.25);
+    // Gentle drift while holding
+    tl.fromTo(["#title-w1", "#title-w2"], { x: 0 }, { x: 14, duration: 3.2, ease: "none", immediateRender: false }, 1.1);
+    // Out
+    tl.fromTo(["#title-kicker", "#title-rule", "#title-sub"], { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, 4.6);
+    tl.fromTo(["#title-w1", "#title-w2"], { yPercent: 0 }, { yPercent: -110, duration: 0.5, ease: "power3.in", stagger: 0.08, immediateRender: false }, 4.55);
+    tl.fromTo("#title-scrim", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power2.in", immediateRender: false }, 4.8);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

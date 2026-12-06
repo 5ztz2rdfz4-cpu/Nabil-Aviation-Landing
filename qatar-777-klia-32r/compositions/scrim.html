@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #sc-top {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 560px;
+      background: linear-gradient(180deg, rgba(8, 12, 22, 0.6) 0%, rgba(8, 12, 22, 0.26) 45%, rgba(8, 12, 22, 0) 100%);
+    }
+    #sc-bottom {
+      position: absolute;
+      left: 0;
+      top: 1520px;
+      width: 1080px;
+      height: 400px;
+      background: linear-gradient(0deg, rgba(8, 12, 22, 0.5) 0%, rgba(8, 12, 22, 0) 100%);
+    }
+    #sc-vignette {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      background: radial-gradient(ellipse 80% 62% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(4, 8, 16, 0.38) 100%);
+    }
+  </style>
+  <div id="root" data-composition-id="scrim" data-width="1080" data-height="1920">
+    <div id="sc-layer" class="clip" data-start="0" data-duration="25.25" data-layout-ignore>
+      <div id="sc-vignette"></div>
+      <div id="sc-top"></div>
+      <div id="sc-bottom"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#sc-top", "#sc-bottom", "#sc-vignette"], { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0.2);
+    window.__timelines["scrim"] = tl;
+  </script>
+</template>

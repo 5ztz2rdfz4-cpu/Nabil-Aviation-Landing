@@ -1,0 +1,188 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: "Inter", sans-serif;
+    }
+    #ot-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      background: radial-gradient(circle at 50% 43%, #1d2738 0%, #131a28 38%, #0a0e17 100%);
+    }
+    #ot-glow {
+      position: absolute;
+      left: 140px;
+      top: 420px;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 140, 40, 0.22) 0%, rgba(242, 140, 40, 0.06) 45%, rgba(242, 140, 40, 0) 70%);
+    }
+    .ot-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(242, 140, 40, 0.55);
+    }
+    #ot-ring1 { left: 160px; top: 440px; width: 760px; height: 760px; }
+    #ot-ring2 { left: 190px; top: 470px; width: 700px; height: 700px; border-color: rgba(242, 140, 40, 0.3); }
+    #ot-logo-wrap {
+      position: absolute;
+      left: 230px;
+      top: 510px;
+      width: 620px;
+      height: 620px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(242, 140, 40, 0.18);
+    }
+    #ot-logo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 620px;
+      height: 620px;
+    }
+    #ot-shine {
+      position: absolute;
+      left: -300px;
+      top: -100px;
+      width: 180px;
+      height: 820px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(20deg);
+    }
+    #ot-name {
+      position: absolute;
+      left: 0;
+      top: 1240px;
+      width: 1080px;
+      text-align: center;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 92px;
+      letter-spacing: 0.12em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    #ot-name span { color: var(--accent, #f28c28); }
+    #ot-rule {
+      position: absolute;
+      left: 390px;
+      top: 1382px;
+      width: 300px;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(242, 140, 40, 0) 0%, #f28c28 50%, rgba(242, 140, 40, 0) 100%);
+    }
+    #ot-tag {
+      position: absolute;
+      left: 0;
+      top: 1414px;
+      width: 1080px;
+      text-align: center;
+      font-weight: 400;
+      font-size: 30px;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+    }
+    #ot-follow {
+      position: absolute;
+      left: 0;
+      top: 1590px;
+      width: 1080px;
+      text-align: center;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 30px;
+      letter-spacing: 0.32em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    #ot-follow span { color: var(--accent, #f28c28); }
+    #ot-filmed {
+      position: absolute;
+      left: 0;
+      top: 1740px;
+      width: 1080px;
+      text-align: center;
+      font-weight: 400;
+      font-size: 24px;
+      letter-spacing: 0.24em;
+      color: rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+    }
+    .ot-p {
+      position: absolute;
+      border-radius: 50%;
+      background: #f28c28;
+      box-shadow: 0 0 10px #f28c28;
+    }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1080" data-height="1920">
+    <div id="ot-layer" class="clip" data-start="0" data-duration="8" data-layout-allow-overlap>
+      <div id="ot-bg"></div>
+      <div id="ot-glow"></div>
+      <div id="ot-p0" class="ot-p" style="left:170px;top:1080px;width:6px;height:6px"></div>
+      <div id="ot-p1" class="ot-p" style="left:250px;top:520px;width:4px;height:4px"></div>
+      <div id="ot-p2" class="ot-p" style="left:330px;top:1210px;width:5px;height:5px"></div>
+      <div id="ot-p3" class="ot-p" style="left:860px;top:560px;width:6px;height:6px"></div>
+      <div id="ot-p4" class="ot-p" style="left:930px;top:1000px;width:4px;height:4px"></div>
+      <div id="ot-p5" class="ot-p" style="left:780px;top:1250px;width:5px;height:5px"></div>
+      <div id="ot-p6" class="ot-p" style="left:140px;top:760px;width:4px;height:4px"></div>
+      <div id="ot-p7" class="ot-p" style="left:960px;top:780px;width:5px;height:5px"></div>
+      <div id="ot-p8" class="ot-p" style="left:420px;top:420px;width:3px;height:3px"></div>
+      <div id="ot-p9" class="ot-p" style="left:690px;top:400px;width:4px;height:4px"></div>
+      <div id="ot-p10" class="ot-p" style="left:600px;top:1240px;width:3px;height:3px"></div>
+      <div id="ot-p11" class="ot-p" style="left:220px;top:940px;width:3px;height:3px"></div>
+      <div id="ot-ring1" class="ot-ring"></div>
+      <div id="ot-ring2" class="ot-ring"></div>
+      <div id="ot-logo-wrap" data-layout-allow-overflow>
+        <img id="ot-logo" src="assets/img/nabil-logo.png" alt="Nabil Aviation" />
+        <div id="ot-shine"></div>
+      </div>
+      <div id="ot-name">NABIL <span>AVIATION</span></div>
+      <div id="ot-rule"></div>
+      <div id="ot-tag">AVIATION PHOTOGRAPHY&nbsp;&nbsp;·&nbsp;&nbsp;PLANESPOTTING</div>
+      <div id="ot-follow">FOLLOW FOR MORE <span>LANDINGS</span></div>
+      <div id="ot-filmed">FILMED AT KLIA · MALAYSIA</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Fade the footage out to navy
+    tl.fromTo("#ot-bg", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 0);
+    // Logo reveal on the boom (host starts 24.5 -> 0.98 local = 25.48)
+    tl.fromTo("#ot-logo-wrap", { scale: 0.55, opacity: 0, filter: "blur(16px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.85, ease: "back.out(1.5)" }, 0.98);
+    tl.fromTo("#ot-glow", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 0.98);
+    tl.fromTo("#ot-ring1", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 1.1);
+    tl.fromTo("#ot-ring2", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 1.25);
+    tl.fromTo("#ot-shine", { x: 0 }, { x: 1100, duration: 1.1, ease: "power2.inOut" }, 1.75);
+    tl.fromTo("#ot-ring1", { rotation: 0 }, { rotation: 30, duration: 6, ease: "none", immediateRender: false }, 2.2);
+    tl.fromTo("#ot-logo-wrap", { y: 0 }, { y: -10, duration: 1.6, ease: "sine.inOut", repeat: 2, yoyo: true, immediateRender: false }, 2.0);
+    tl.fromTo("#ot-p0", { opacity: 0, y: 0 }, { opacity: 0.35, y: -60, duration: 6, ease: "none" }, 1.00);
+    tl.fromTo("#ot-p1", { opacity: 0, y: 0 }, { opacity: 0.40, y: -75, duration: 6, ease: "none" }, 1.12);
+    tl.fromTo("#ot-p2", { opacity: 0, y: 0 }, { opacity: 0.45, y: -90, duration: 6, ease: "none" }, 1.24);
+    tl.fromTo("#ot-p3", { opacity: 0, y: 0 }, { opacity: 0.50, y: -105, duration: 6, ease: "none" }, 1.36);
+    tl.fromTo("#ot-p4", { opacity: 0, y: 0 }, { opacity: 0.55, y: -60, duration: 6, ease: "none" }, 1.48);
+    tl.fromTo("#ot-p5", { opacity: 0, y: 0 }, { opacity: 0.35, y: -75, duration: 6, ease: "none" }, 1.60);
+    tl.fromTo("#ot-p6", { opacity: 0, y: 0 }, { opacity: 0.40, y: -90, duration: 6, ease: "none" }, 1.72);
+    tl.fromTo("#ot-p7", { opacity: 0, y: 0 }, { opacity: 0.45, y: -105, duration: 6, ease: "none" }, 1.84);
+    tl.fromTo("#ot-p8", { opacity: 0, y: 0 }, { opacity: 0.50, y: -60, duration: 6, ease: "none" }, 1.96);
+    tl.fromTo("#ot-p9", { opacity: 0, y: 0 }, { opacity: 0.55, y: -75, duration: 6, ease: "none" }, 2.08);
+    tl.fromTo("#ot-p10", { opacity: 0, y: 0 }, { opacity: 0.35, y: -90, duration: 6, ease: "none" }, 2.20);
+    tl.fromTo("#ot-p11", { opacity: 0, y: 0 }, { opacity: 0.40, y: -105, duration: 6, ease: "none" }, 2.32);
+    // Text
+    tl.fromTo("#ot-name", { opacity: 0, y: 40, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 2.35);
+    tl.fromTo("#ot-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 2.65);
+    tl.fromTo("#ot-tag", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 2.85);
+    tl.fromTo("#ot-follow", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 3.28);
+    tl.fromTo("#ot-filmed", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 3.7);
+    tl.fromTo("#ot-follow span", { opacity: 1 }, { opacity: 0.45, duration: 0.6, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, 4.2);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

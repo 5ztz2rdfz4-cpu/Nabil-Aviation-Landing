@@ -1,0 +1,5 @@
+assets/video/
+assets/audio/engine.wav
+renders/
+.hyperframes/
+node_modules/
