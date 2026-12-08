@@ -1,6 +1,6 @@
 # Lufthansa Boeing 787-9 "100 Years" — Landing RWY 14L, KLIA
 
-Nabil Aviation TikTok edit (1080×1920, 60 fps, 32.6 s), built with [HyperFrames](https://hyperframes.heygen.com)
+Nabil Aviation TikTok edit (1080×1920, 60 fps, 30.2 s), built with [HyperFrames](https://hyperframes.heygen.com)
 in the same house style as the Etihad 787-10 McLaren / Emirates A380 / Antonov AN-124 edits (HUD corners, KLIA pill,
 Nabil Aviation watermark, Flight Info card, special-livery card with camera flash, Nabil Aviation logo ending).
 
@@ -16,7 +16,7 @@ readable on the rear fuselage in the footage.
 | 13.0–15.45 s | Camera flash + shutter → freeze-frame of the 787 broadside, SPECIAL LIVERY card (Lufthansa crane, 100th anniversary, D-ABPU · 787-9) |
 | 14.9–17.0 s | Score dips, the engines take over: SOUND ON · 787 ENGINE SOUND meter |
 | 16.5–24.5 s | WELCOME TO **KUALA LUMPUR** on the 16.5 s music hit · Landing Runway 14L |
-| 24.6–32.6 s | Nabil Aviation logo ending (music cut + boom at 24.7 s), FOLLOW FOR MORE LANDINGS |
+| 24.6–30.2 s | Nabil Aviation logo ending (music cut + boom at 24.7 s), FOLLOW FOR MORE LANDINGS |
 
 Audio
 - `assets/audio/engine.wav` — the real engine sound, cleaned: wind buffeting + highway rumble below 260 Hz pulled
