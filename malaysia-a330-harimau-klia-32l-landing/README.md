@@ -29,7 +29,8 @@ Audio
 - `assets/audio/music.mp3` — ElevenLabs Music v2.5 (epic cinematic hybrid with taiko + kompang-style drums, 33 s),
   played from its 4.5 s mark so the drop, a crash and the final cut land on the edit; volume automation keeps it
   under the engines and dips it for the reverse-thrust SOUND ON beat.
-- SFX (ElevenLabs, from the earlier edits): whoosh, tick, camera shutter, riser, boom.
+- SFX (ElevenLabs, from the earlier edits): whoosh, tick, camera shutter, riser, boom; `outro-pad.mp3` (new ElevenLabs
+  SFX with a reverb tail) carries the logo ending after the music cut.
 
 Images: `mas-logo.png` and `harimau-crest.png` were cut from the two images in the job's Drive folder;
 `mh330-still.jpg` is the touchdown frame (17.6 s) of the prepared footage.
