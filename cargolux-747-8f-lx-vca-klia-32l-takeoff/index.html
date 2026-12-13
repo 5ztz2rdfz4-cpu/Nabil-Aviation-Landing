@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("assets/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+
+      /* Nabil Aviation house palette (same as the Etihad / Emirates / Antonov / Lufthansa / Malaysia / Iraqi / Singapore edits) + Cargolux red & blue */
+      :root {
+        --navy: #0b1424;
+        --navy-2: #13203a;
+        --papaya: #ff8000;
+        --gold: #d9ab3f;
+        --cv-red: #e2231a;
+        --cv-red-hi: #ff4a3c;
+        --cv-blue: #6fb3e8;
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.72);
+        --font-display: "Barlow Condensed", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+      .layer { position: absolute; inset: 0; }
+
+      /* ---------- footage ---------- */
+      #shake { position: absolute; inset: 0; }
+      #footage { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+      .grade-top { background: linear-gradient(180deg, rgba(5, 10, 20, 0.62) 0%, rgba(5, 10, 20, 0.18) 22%, rgba(5, 10, 20, 0) 34%); }
+      .grade-bottom { background: linear-gradient(0deg, rgba(5, 10, 20, 0.78) 0%, rgba(5, 10, 20, 0.35) 20%, rgba(5, 10, 20, 0) 36%); }
+      .vignette { background: radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.38) 100%); }
+      .warm { background: linear-gradient(180deg, rgba(255, 170, 80, 0.08) 0%, rgba(255, 170, 80, 0) 45%); mix-blend-mode: soft-light; }
+
+      /* ---------- viewfinder HUD ---------- */
+      .corner { position: absolute; width: 54px; height: 54px; border-color: rgba(255, 255, 255, 0.55); border-style: solid; border-width: 0; }
+      .c-tl { top: 150px; left: 56px; border-top-width: 3px; border-left-width: 3px; }
+      .c-tr { top: 150px; right: 56px; border-top-width: 3px; border-right-width: 3px; }
+      .c-bl { bottom: 150px; left: 56px; border-bottom-width: 3px; border-left-width: 3px; }
+      .c-br { bottom: 150px; right: 56px; border-bottom-width: 3px; border-right-width: 3px; }
+
+      #wm { position: absolute; top: 196px; right: 92px; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 26px; border-radius: 70px; background: rgba(8, 15, 30, 0.6); border: 1px solid rgba(255,255,255,0.14); }
+      #wm img { width: 104px; height: 104px; border-radius: 50%; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+      #wm .wm-text { text-align: right; font-family: var(--font-display); line-height: 0.95; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+      #wm .wm-1 { font-size: 34px; font-weight: 800; letter-spacing: 0.06em; }
+      #wm .wm-2 { font-size: 28px; font-weight: 600; letter-spacing: 0.32em; color: var(--papaya); margin-top: 4px; }
+
+      #tag { position: absolute; top: 226px; left: 92px; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 40px; background: rgba(8, 15, 30, 0.6); border: 1px solid rgba(255,255,255,0.14); font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.18em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+      #tag .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 14px var(--papaya); }
+
+      /* ---------- intro title ---------- */
+      #intro { position: absolute; left: 96px; right: 96px; top: 400px; }
+      #intro-scrim, #depart-scrim, #queen-scrim { opacity: 0; }
+      .scrim-top { background: linear-gradient(180deg, rgba(8, 15, 30, 0.86) 0%, rgba(8, 15, 30, 0.7) 30%, rgba(8, 15, 30, 0.35) 44%, rgba(8, 15, 30, 0) 56%); }
+      .scrim-bottom { background: linear-gradient(0deg, rgba(8, 15, 30, 0.9) 0%, rgba(8, 15, 30, 0.7) 28%, rgba(8, 15, 30, 0.3) 40%, rgba(8, 15, 30, 0) 50%); }
+      #intro .kicker { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.34em; color: var(--muted); }
+      #intro .bar { width: 120px; height: 6px; background: var(--papaya); margin: 26px 0 22px; transform-origin: left center; }
+      #intro .t1, #intro .t2 { overflow: hidden; }
+      #intro .t1 span, #intro .t2 span { display: inline-block; font-family: var(--font-display); font-weight: 800; line-height: 0.92; letter-spacing: 0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); }
+      #intro .t1 span { font-size: 148px; }
+      #intro .t2 span { font-size: 148px; color: var(--papaya); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
+      #intro .sub { margin-top: 26px; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+
+      /* ---------- spotter info card ---------- */
+      #card { position: absolute; left: 72px; right: 72px; bottom: 280px; padding: 34px 44px 30px; border-radius: 28px;
+              background: linear-gradient(135deg, rgba(11, 20, 36, 0.82), rgba(19, 32, 58, 0.72)); border: 1.5px solid rgba(255, 255, 255, 0.16);
+              box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+      #card .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--papaya), var(--cv-red)); }
+      #card .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+      #card .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+      #card .cell { padding: 14px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+      #card .cell.full { grid-column: 1 / span 2; }
+      #card .cell .k { display: block; margin-bottom: 4px; }
+      #card .cell .v { text-align: left; display: block; }
+      #card .head .h1 { font-family: var(--font-display); font-weight: 800; font-size: 44px; letter-spacing: 0.12em; }
+      #card .head .h2 { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.24em; color: var(--papaya); }
+      #card .k { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.26em; color: var(--muted); }
+      #card .v { font-family: var(--font-display); font-weight: 700; font-size: 44px; letter-spacing: 0.02em; }
+      #card .v.hi { color: var(--papaya); letter-spacing: 0.08em; }
+
+      /* ---------- QUEEN OF THE SKIES ---------- */
+      #queen { position: absolute; left: 0; right: 0; top: 400px; display: flex; flex-direction: column; align-items: center; }
+      #queen .qk { display: flex; align-items: center; gap: 16px; font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.36em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+      #queen .crown { width: 58px; height: 46px; filter: drop-shadow(0 0 12px rgba(255, 128, 0, 0.7)); }
+      #queen .q1, #queen .q2 { overflow: hidden; text-align: center; }
+      #queen .q1 span, #queen .q2 span { display: inline-block; font-family: var(--font-display); font-weight: 800; line-height: 0.95; letter-spacing: 0.03em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.4); }
+      #queen .q1 { margin-top: 18px; }
+      #queen .q1 span { font-size: 96px; color: var(--muted); letter-spacing: 0.12em; }
+      #queen .q2 span { font-size: 168px; }
+      #queen .q2 b { color: var(--cv-red-hi); font-weight: 800; }
+      #queen .chips { display: flex; gap: 14px; margin-top: 22px; }
+      #queen .chip { padding: 10px 22px; border-radius: 30px; background: rgba(8, 15, 30, 0.66); border: 1px solid rgba(255,255,255,0.18); font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.16em; }
+      #queen .chip b { color: var(--papaya); font-weight: 800; }
+
+      /* ---------- sound-on engine meter ---------- */
+      #sound { position: absolute; left: 96px; bottom: 300px; display: flex; align-items: center; gap: 18px; padding: 14px 26px 14px 20px; border-radius: 40px; background: rgba(8, 15, 30, 0.66); border: 1px solid rgba(255,255,255,0.16); }
+      #sound .bars { display: flex; align-items: center; gap: 5px; height: 40px; }
+      #sound .bars i { display: block; width: 6px; height: 40px; border-radius: 3px; background: var(--papaya); transform-origin: 50% 50%; }
+      #sound .st { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.2em; line-height: 1.05; }
+      #sound .st span { display: block; font-weight: 600; font-size: 28px; letter-spacing: 0.24em; color: var(--muted); }
+
+      /* ---------- airline card (camera flash -> still) ---------- */
+      #flash { background: #fff; opacity: 0; }
+      #photo-img { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+      #photo-clip .grade-bottom { background: linear-gradient(0deg, rgba(5, 10, 20, 0.9) 0%, rgba(5, 10, 20, 0.55) 30%, rgba(5, 10, 20, 0) 48%); }
+      #photo-clip .grade-top { background: linear-gradient(180deg, rgba(5, 10, 20, 0.55) 0%, rgba(5, 10, 20, 0.15) 20%, rgba(5, 10, 20, 0) 30%); }
+      #livery { position: absolute; left: 0; right: 0; top: 1250px; display: flex; flex-direction: column; align-items: center; }
+      #livery .lk { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: 0.4em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+      #livery .cam { width: 34px; height: 34px; }
+      #livery .plate { margin-top: 22px; width: 880px; display: flex; align-items: center; gap: 34px; padding: 26px 34px; border-radius: 26px; background: rgba(11, 20, 36, 0.86); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4); position: relative; overflow: hidden; }
+      #livery .plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--cv-red), var(--papaya)); }
+      #livery .logo { flex: none; width: 300px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 30px rgba(226, 35, 26, 0.35); }
+      #livery .logo img { display: block; width: 100%; height: auto; }
+      #livery .bt { display: flex; flex-direction: column; }
+      #livery .b0 { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.3em; color: var(--muted); }
+      #livery .b1 { margin-top: 4px; font-family: var(--font-display); font-weight: 800; font-size: 74px; line-height: 0.95; letter-spacing: 0.03em; }
+      #livery .b1 span { color: var(--cv-red-hi); }
+      #livery .b2 { margin-top: 8px; font-family: var(--font-display); font-weight: 700; font-size: 34px; letter-spacing: 0.16em; color: var(--papaya); }
+      #livery .ln { margin-top: 22px; font-family: var(--font-display); font-weight: 700; font-size: 40px; letter-spacing: 0.14em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+      #livery .ln b { color: var(--papaya); font-weight: 800; }
+
+      /* ---------- V1 / ROTATE / LIFT-OFF callouts ---------- */
+      #calls { position: absolute; left: 0; right: 0; top: 430px; display: flex; flex-direction: column; align-items: center; }
+      #calls .rk { display: flex; align-items: center; gap: 14px; padding: 10px 24px; border-radius: 30px; background: rgba(8, 15, 30, 0.62); border: 1px solid rgba(255,255,255,0.16);
+                   font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.3em; }
+      #calls .rk .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 12px var(--papaya); }
+      #calls .nums { position: relative; width: 900px; height: 200px; margin-top: 12px; }
+      #calls .n { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 190px; line-height: 1; letter-spacing: 0.04em; opacity: 0; text-shadow: 0 8px 36px rgba(0, 0, 0, 0.5); }
+      #calls .n.o { color: var(--papaya); }
+      #calls .ladder { display: flex; gap: 10px; margin-top: 4px; }
+      #calls .ladder i { display: block; width: 90px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); }
+      #calls-scrim { background: radial-gradient(ellipse 80% 22% at 50% 30%, rgba(8, 15, 30, 0.6) 0%, rgba(8, 15, 30, 0.25) 60%, rgba(8, 15, 30, 0) 100%); opacity: 0; }
+      #lo-scrim { background: radial-gradient(ellipse 80% 22% at 50% 30%, rgba(8, 15, 30, 0.55) 0%, rgba(8, 15, 30, 0.2) 60%, rgba(8, 15, 30, 0) 100%); opacity: 0; }
+      #liftoff { position: absolute; left: 0; right: 0; top: 470px; display: flex; flex-direction: column; align-items: center; }
+      #liftoff .lo-row { display: flex; align-items: center; gap: 28px; }
+      #liftoff .lo-line { width: 150px; height: 4px; background: linear-gradient(90deg, rgba(255,128,0,0), var(--papaya)); }
+      #liftoff .lo-line.r { background: linear-gradient(90deg, var(--papaya), rgba(255,128,0,0)); }
+      #liftoff .lo-text { font-family: var(--font-display); font-weight: 800; font-size: 150px; line-height: 1; letter-spacing: 0.06em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); }
+      #liftoff .lo-sub { margin-top: 14px; font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.36em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+      #liftoff .lo-sub b { color: #ff9a3c; }
+
+      /* ---------- departure ---------- */
+      #depart { position: absolute; left: 96px; right: 96px; bottom: 400px; }
+      #depart .a1 { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.34em; color: #ff9a3c; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+      #depart .a2 { margin-top: 10px; font-family: var(--font-display); font-weight: 800; font-size: 150px; line-height: 0.92; white-space: nowrap; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+      #depart .a2 .ch { display: inline-block; }
+      #depart .a2 .g { color: var(--cv-red-hi); }
+      #depart .a3 { margin-top: 16px; font-size: 28px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+      #depart .bar { width: 120px; height: 6px; margin-top: 26px; background: var(--papaya); transform-origin: left center; }
+
+      /* ---------- closing ---------- */
+      #closing { background: radial-gradient(ellipse 80% 55% at 50% 44%, #1b2c4d 0%, #0b1424 55%, #050a14 100%); }
+      #closing .glow { position: absolute; left: 50%; top: 820px; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%;
+                       background: radial-gradient(circle, rgba(255, 128, 0, 0.32) 0%, rgba(255, 128, 0, 0.08) 38%, rgba(255, 128, 0, 0) 66%); }
+      #closing .ring { position: absolute; left: 50%; top: 820px; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%; border: 3px solid rgba(255, 128, 0, 0.75); }
+      #closing .ring2 { width: 780px; height: 780px; margin: -390px 0 0 -390px; border: 1.5px solid rgba(255, 255, 255, 0.28); }
+      #closing .badge { position: absolute; left: 50%; top: 820px; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6); }
+      #closing .badge img { width: 100%; height: 100%; display: block; }
+      #closing .sheen { position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; transform: rotate(18deg);
+                        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%); }
+      #closing .name { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 112px; letter-spacing: 0.16em; }
+      #closing .name b { color: var(--papaya); font-weight: 800; }
+      #closing .line { position: absolute; left: 50%; top: 1385px; width: 420px; height: 4px; margin-left: -210px; background: linear-gradient(90deg, rgba(255,128,0,0), var(--papaya), rgba(255,128,0,0)); }
+      #closing .tagline { position: absolute; left: 0; right: 0; top: 1420px; text-align: center; font-size: 32px; font-weight: 500; letter-spacing: 0.16em; color: var(--muted); }
+      #closing .follow { position: absolute; left: 0; right: 0; top: 1600px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 34px; letter-spacing: 0.3em; }
+      #closing .follow span { color: var(--papaya); }
+      #closing .credit { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font-size: 28px; letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.5); }
+      #closing .p { position: absolute; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 10px var(--papaya); }
+
+      #fade-in, #fade-out { background: #000; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="33.9" data-fps="60" data-width="1080" data-height="1920">
+
+      <!-- Footage (silent: the cleaned engine track plays as its own audio clip). Raw media 1.0 -> 28.85 s, already
+           reframed by scripts/reframe.py (virtual camera). Edit times: the 747-8F lines up / rolls far away 0-9 s,
+           races towards the camera 9-13 s, rotates ~13.3 s, lifts off ~16.1 s right in front of the camera (loudest
+           13-18 s), then climbs away into the clouds to 27.85 s. -->
+      <div id="shake">
+        <video id="footage" class="clip" src="assets/video/lx-vca-takeoff.mp4" data-start="0" data-duration="27.85" data-media-start="0" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="grade" class="clip" data-start="0" data-duration="27.85" data-track-index="1">
+        <div class="layer warm"></div>
+        <div class="layer vignette"></div>
+        <div class="layer grade-top"></div>
+        <div class="layer grade-bottom"></div>
+      </div>
+
+      <!-- Audio: real engine sound (wind rumble + hiss removed, GEnx roar clarified) + ElevenLabs score + SFX.
+           The score (120 BPM, a big hit every 4 s from 0 s, dense climax 28-32 s, final hit at 32.0 s) plays as one
+           take offset by -0.1 s, so its hits land on edit 4.1 (FLIGHT INFO), 8.1 (QUEEN OF THE SKIES), 12.1
+           (TAKEOFF ROLL), 16.1 (LIFT-OFF), 20.1 (camera flash), 24.1 (SELAMAT JALAN punch), 28.1 (logo) and 32.1
+           (second sheen). It ducks right down for SOUND ON (13.3-17.9 s) so the four GEnx-2Bs carry rotation and
+           lift-off on their own, and swells back with a riser into the flash. -->
+      <audio id="engine" src="assets/audio/engine.wav" data-start="0" data-duration="27.9" data-media-start="1.0" data-track-index="20" data-volume="1.3" data-fade-in="0.3" data-fade-out="1.4" data-has-audio="true"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":12.2,"v":1},{"t":13.2,"v":1.2},{"t":18.6,"v":1.2},{"t":20.2,"v":0.95},{"t":27.9,"v":0.95}]}]}'></audio>
+      <audio id="music" src="assets/audio/music.mp3" data-start="0.1" data-duration="33.8" data-media-start="0" data-track-index="21" data-volume="1" data-fade-in="0.4" data-fade-out="0.6" data-has-audio="true"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.6},{"t":3.0,"v":0.52},{"t":11.9,"v":0.52},{"t":12.05,"v":0.62},{"t":12.6,"v":0.45},{"t":13.4,"v":0.07},{"t":17.3,"v":0.07},{"t":18.2,"v":0.22},{"t":19.8,"v":0.5},{"t":20.0,"v":0.72},{"t":21.5,"v":0.6},{"t":27.7,"v":0.68},{"t":28.0,"v":1},{"t":33.8,"v":1}]}]}'></audio>
+      <audio id="sfx-intro-whoosh" src="assets/audio/whoosh2.mp3" data-start="0.45" data-duration="1.5" data-track-index="23" data-volume="0.5"></audio>
+      <audio id="sfx-intro-boom" src="assets/audio/boom.mp3" data-start="0.6" data-duration="2.4" data-track-index="27" data-volume="0.32" data-fade-out="1"></audio>
+      <audio id="sfx-intro-tick" src="assets/audio/tick.mp3" data-start="1.55" data-duration="0.5" data-track-index="24" data-volume="0.35"></audio>
+      <audio id="sfx-card-whoosh" src="assets/audio/whoosh1.mp3" data-start="3.9" data-duration="2" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="sfx-row1" src="assets/audio/tick.mp3" data-start="4.35" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-row2" src="assets/audio/tick.mp3" data-start="4.55" data-duration="0.5" data-track-index="25" data-volume="0.3"></audio>
+      <audio id="sfx-row3" src="assets/audio/tick.mp3" data-start="4.75" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-queen-whoosh" src="assets/audio/whoosh2.mp3" data-start="7.85" data-duration="1.5" data-track-index="23" data-volume="0.45"></audio>
+      <audio id="sfx-queen-boom" src="assets/audio/boom.mp3" data-start="8.1" data-duration="2.4" data-track-index="27" data-volume="0.3" data-fade-out="1"></audio>
+      <audio id="sfx-chip1" src="assets/audio/tick.mp3" data-start="9.0" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-chip2" src="assets/audio/tick.mp3" data-start="9.2" data-duration="0.5" data-track-index="25" data-volume="0.3"></audio>
+      <audio id="sfx-chip3" src="assets/audio/tick.mp3" data-start="9.4" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-roll-whoosh" src="assets/audio/whoosh1.mp3" data-start="12.05" data-duration="2" data-track-index="23" data-volume="0.35"></audio>
+      <audio id="sfx-v1" src="assets/audio/tick.mp3" data-start="12.5" data-duration="0.5" data-track-index="25" data-volume="0.45"></audio>
+      <audio id="sfx-rotate" src="assets/audio/tick.mp3" data-start="13.3" data-duration="0.5" data-track-index="24" data-volume="0.5"></audio>
+      <audio id="sfx-lift-whoosh" src="assets/audio/whoosh1.mp3" data-start="16.0" data-duration="2" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="sfx-lift-boom" src="assets/audio/boom.mp3" data-start="16.1" data-duration="2.6" data-track-index="27" data-volume="0.42" data-fade-out="1.2"></audio>
+      <audio id="sfx-flash-riser" src="assets/audio/riser.mp3" data-start="18.06" data-duration="2.04" data-track-index="26" data-volume="0.32"></audio>
+      <audio id="sfx-shutter" src="assets/audio/shutter.mp3" data-start="20.1" data-duration="0.5" data-track-index="25" data-volume="0.9"></audio>
+      <audio id="sfx-flash-boom" src="assets/audio/boom.mp3" data-start="20.1" data-duration="2.4" data-track-index="27" data-volume="0.38" data-fade-out="1"></audio>
+      <audio id="sfx-livery-whoosh" src="assets/audio/whoosh2.mp3" data-start="20.4" data-duration="1.5" data-track-index="23" data-volume="0.45"></audio>
+      <audio id="sfx-depart-whoosh" src="assets/audio/whoosh2.mp3" data-start="22.25" data-duration="1.5" data-track-index="24" data-volume="0.4"></audio>
+      <audio id="sfx-end-riser" src="assets/audio/riser.mp3" data-start="26.06" data-duration="2.04" data-track-index="26" data-volume="0.28"></audio>
+      <audio id="sfx-boom" src="assets/audio/boom.mp3" data-start="28.1" data-duration="4.0" data-track-index="27" data-volume="0.42" data-fade-out="1.5"></audio>
+      <audio id="sfx-outro-whoosh" src="assets/audio/whoosh2.mp3" data-start="29.4" data-duration="1.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-outro-tick" src="assets/audio/tick.mp3" data-start="30.3" data-duration="0.5" data-track-index="25" data-volume="0.35"></audio>
+      <audio id="sfx-outro-boom" src="assets/audio/boom.mp3" data-start="32.1" data-duration="1.8" data-track-index="29" data-volume="0.32" data-fade-out="1.0"></audio>
+      <!-- outro pad (ElevenLabs SFX + reverb tail) carries the last second after the score's final hit decays -->
+      <audio id="sfx-outro-pad" src="assets/audio/outro-pad.mp3" data-start="31.4" data-duration="2.5" data-track-index="28" data-volume="0.8" data-fade-in="0.6" data-fade-out="0.9"></audio>
+
+      <!-- Freeze-frame on the shutter: the 747-8F climbing away, gear still down (edit 20.1 s) -->
+      <div id="photo-clip" class="clip" data-start="20.1" data-duration="2.2" data-track-index="10">
+        <img id="photo-img" src="assets/img/lx-vca-still.jpg" alt="Cargolux Boeing 747-8F LX-VCA climbing out of KLIA" />
+        <div class="layer vignette"></div>
+        <div class="layer grade-top"></div>
+        <div class="layer grade-bottom"></div>
+      </div>
+
+      <!-- Viewfinder HUD + watermark -->
+      <div id="hud" class="clip" style="z-index: 10" data-start="0.5" data-duration="26.9" data-track-index="2">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div id="tag"><div class="dot"></div><div>KLIA · RWY 32L</div></div>
+        <div id="wm">
+          <div class="wm-text"><div class="wm-1">NABIL</div><div class="wm-2">AVIATION</div></div>
+          <img src="assets/img/nabil_badge.png" alt="Nabil Aviation" />
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <div id="intro-clip" class="clip" data-start="0.6" data-duration="3.0" data-track-index="3">
+        <div class="layer scrim-top" id="intro-scrim"></div>
+        <div id="intro">
+          <div class="kicker">KUALA LUMPUR INTERNATIONAL AIRPORT</div>
+          <div class="bar"></div>
+          <div class="t1"><span>CLEARED FOR</span></div>
+          <div class="t2"><span>TAKEOFF</span></div>
+          <div class="sub">Runway 32L &nbsp;·&nbsp; Sepang, Malaysia</div>
+        </div>
+      </div>
+
+      <!-- Spotter card (while the 747-8F lines up and starts its roll) -->
+      <div id="card-clip" class="clip" data-start="3.85" data-duration="3.2" data-track-index="4">
+        <div id="card">
+          <div class="accent"></div>
+          <div class="head"><div class="h1">FLIGHT INFO</div><div class="h2">SPOTTED</div></div>
+          <div class="grid">
+            <div class="cell full"><span class="k">AIRCRAFT</span><span class="v">Boeing 747-8F</span></div>
+            <div class="cell"><span class="k">REGISTRATION</span><span class="v hi">LX-VCA</span></div>
+            <div class="cell"><span class="k">RUNWAY</span><span class="v">32L · KLIA</span></div>
+            <div class="cell"><span class="k">AIRLINE</span><span class="v">Cargolux</span></div>
+            <div class="cell"><span class="k">MOVEMENT</span><span class="v hi">TAKEOFF</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUEEN OF THE SKIES (on the score's 8.1 s hit, while the heavy freighter rolls) -->
+      <div id="queen-clip" class="clip" data-start="7.85" data-duration="3.6" data-track-index="5">
+        <div class="layer scrim-top" id="queen-scrim"></div>
+        <div id="queen">
+          <div class="qk">
+            <svg class="crown" viewBox="0 0 58 46"><path fill="#ff8000" d="M2 12l13 12L29 2l14 22 13-12-5 28H7L2 12z"/><rect x="7" y="41" width="44" height="5" rx="1.5" fill="#ff8000"/><circle cx="2.5" cy="11" r="2.5" fill="#fff"/><circle cx="29" cy="2.5" r="2.5" fill="#fff"/><circle cx="55.5" cy="11" r="2.5" fill="#fff"/></svg>
+            BOEING 747-8F
+          </div>
+          <div class="q1"><span>QUEEN OF</span></div>
+          <div class="q2"><span>THE <b>SKIES</b></span></div>
+          <div class="chips">
+            <div class="chip"><b>4×</b> GEnx-2B67</div>
+            <div class="chip"><b>76.3</b> M LONG</div>
+            <div class="chip">MTOW <b>447.7</b> T</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V1 -> ROTATE callouts as the 747-8F races towards the camera (nose comes up at ~13.3 s) -->
+      <div id="calls-clip" class="clip" data-start="12.05" data-duration="2.15" data-track-index="7">
+        <div id="calls-scrim" class="layer"></div>
+        <div id="calls">
+          <div class="rk"><div class="dot"></div>TAKEOFF ROLL</div>
+          <div class="nums">
+            <div class="n" id="c-v1">V1</div>
+            <div class="n o" id="c-rot">ROTATE</div>
+          </div>
+          <div class="ladder"><i></i><i></i></div>
+        </div>
+      </div>
+
+      <!-- Sound on: the score drops away, four GEnx-2Bs at takeoff thrust right in front of the camera -->
+      <div id="sound-clip" class="clip" style="z-index: 12" data-start="13.4" data-duration="4.6" data-track-index="9">
+        <div id="sound">
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="st">SOUND ON<span>4 × GEnx-2B · TAKEOFF THRUST</span></div>
+        </div>
+      </div>
+
+      <!-- Lift-off callout (main gear leaves 32L at ~16.1 s) -->
+      <div id="liftoff-clip" class="clip" data-start="16.05" data-duration="2.1" data-track-index="6">
+        <div id="lo-scrim" class="layer"></div>
+        <div id="liftoff">
+          <div class="lo-row"><div class="lo-line"></div><div class="lo-text">LIFT-OFF</div><div class="lo-line r"></div></div>
+          <div class="lo-sub">RUNWAY <b>32L</b> · KLIA</div>
+        </div>
+      </div>
+
+      <!-- Airline card (over the climb-out freeze-frame) with camera flash -->
+      <div id="livery-clip" class="clip" style="z-index: 11" data-start="20.1" data-duration="2.2" data-track-index="8">
+        <div id="livery">
+          <div class="lk"><svg class="cam" viewBox="0 0 24 24"><path fill="#FF8000" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg>CAPTURED · CLIMB-OUT</div>
+          <div class="plate">
+            <div class="logo"><img src="assets/img/cargolux-logo.png" alt="Cargolux" /></div>
+            <div class="bt">
+              <div class="b0">CARGOLUX</div>
+              <div class="b1">BOEING <span>747</span></div>
+              <div class="b2">-8F · FREIGHTER</div>
+            </div>
+          </div>
+          <div class="ln">LX-VCA &nbsp;<b>·</b>&nbsp; RWY 32L</div>
+        </div>
+        <div id="flash" class="layer"></div>
+      </div>
+
+      <!-- Departure -->
+      <div id="depart-clip" class="clip" data-start="22.3" data-duration="5.2" data-track-index="13">
+        <div class="layer scrim-bottom" id="depart-scrim"></div>
+        <div id="depart">
+          <div class="a1">SELAMAT JALAN</div>
+          <div class="a2"><span class="ch g">C</span><span class="ch g">A</span><span class="ch g">R</span><span class="ch g">G</span><span class="ch g">O</span><span class="ch g">L</span><span class="ch g">U</span><span class="ch g">X</span></div>
+          <div class="a3">Boeing 747-8F LX-VCA &nbsp;·&nbsp; Departing Runway 32L</div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <!-- Closing -->
+      <div id="closing" class="clip" style="z-index: 20" data-start="27.3" data-duration="6.6" data-track-index="11">
+        <div class="glow"></div>
+        <div id="p0" class="p" style="left:170px;top:1080px;width:6px;height:6px"></div>
+        <div id="p1" class="p" style="left:250px;top:520px;width:4px;height:4px"></div>
+        <div id="p2" class="p" style="left:330px;top:1210px;width:5px;height:5px"></div>
+        <div id="p3" class="p" style="left:860px;top:560px;width:6px;height:6px"></div>
+        <div id="p4" class="p" style="left:930px;top:1000px;width:4px;height:4px"></div>
+        <div id="p5" class="p" style="left:780px;top:1250px;width:5px;height:5px"></div>
+        <div id="p6" class="p" style="left:140px;top:760px;width:4px;height:4px"></div>
+        <div id="p7" class="p" style="left:960px;top:780px;width:5px;height:5px"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring1"></div>
+        <div class="badge"><img src="assets/img/nabil_badge.png" alt="Nabil Aviation" /><div class="sheen"></div></div>
+        <div class="name">NABIL <b>AVIATION</b></div>
+        <div class="line"></div>
+        <div class="tagline">AVIATION PHOTOGRAPHY &nbsp;·&nbsp; PLANESPOTTING</div>
+        <div class="follow">FOLLOW FOR MORE <span>TAKEOFFS</span></div>
+        <div class="credit">FILMED AT KLIA · MALAYSIA</div>
+      </div>
+
+      <!-- Fades -->
+      <div id="fade-in" class="clip" style="z-index: 30" data-start="0" data-duration="0.9" data-track-index="12"></div>
+      <div id="fade-out" class="clip" style="z-index: 30" data-start="33.0" data-duration="0.9" data-track-index="12"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out", EI = "power2.inOut";
+
+      // fade from / to black
+      tl.fromTo("#fade-in", { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power1.out" }, 0);
+      tl.fromTo("#fade-out", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.in" }, 33.0);
+
+      // (zoom / tracking is baked into the footage by scripts/reframe.py)
+      // small punches on the score's 4.1 / 8.1 / 12.1 s hits
+      [4.1, 8.1, 12.1].forEach((t) => {
+        tl.fromTo("#shake", { scale: 1 }, { scale: 1.022, duration: 0.12, ease: "power2.out", immediateRender: false }, t);
+        tl.to("#shake", { scale: 1, duration: 0.9, ease: "power2.inOut" }, t + 0.12);
+      });
+      // engine-rumble shake while the 747 rotates right in front of the camera (finite, seek-safe)
+      tl.fromTo("#shake", { x: 0, y: 0 }, { x: 1.4, y: -1.1, duration: 0.07, ease: "sine.inOut", repeat: 37, yoyo: true, immediateRender: false }, 13.4);
+      tl.to("#shake", { x: 0, y: 0, duration: 0.2, ease: "power1.out" }, 16.06);
+      // punch-in on LIFT-OFF + a stronger rumble as the main gear leaves the runway
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.05, duration: 0.18, ease: "power2.out", immediateRender: false }, 16.1);
+      tl.to("#shake", { scale: 1, duration: 1.3, ease: "power2.inOut" }, 16.28);
+      tl.fromTo("#shake", { x: 0, y: 0 }, { x: 2.0, y: -1.5, duration: 0.07, ease: "sine.inOut", repeat: 23, yoyo: true, immediateRender: false }, 16.26);
+      tl.to("#shake", { x: 0, y: 0, duration: 0.3, ease: "power1.out" }, 17.94);
+      // smaller punches on SELAMAT JALAN and on the score's 24.1 s hit
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.025, duration: 0.15, ease: "power2.out", immediateRender: false }, 22.35);
+      tl.to("#shake", { scale: 1, duration: 1.0, ease: "power2.inOut" }, 22.5);
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.02, duration: 0.12, ease: "power2.out", immediateRender: false }, 24.1);
+      tl.to("#shake", { scale: 1, duration: 0.9, ease: "power2.inOut" }, 24.22);
+      tl.fromTo("#depart .a2 .g", { textShadow: "0 6px 24px rgba(0,0,0,0.45)" }, { textShadow: "0 0 34px rgba(255,74,60,0.9)", duration: 0.12, ease: "none", yoyo: true, repeat: 1, immediateRender: false }, 24.1);
+
+      // HUD
+      tl.from(".corner", { opacity: 0, scale: 1.4, duration: 0.8, ease: E, stagger: 0.06 }, 0.5);
+      tl.from("#tag", { opacity: 0, x: -30, duration: 0.7, ease: E }, 0.9);
+      tl.from("#wm", { opacity: 0, x: 30, duration: 0.7, ease: E }, 1.0);
+      tl.fromTo("#tag .dot", { opacity: 1 }, { opacity: 0.25, duration: 0.5, ease: "sine.inOut", repeat: 49, yoyo: true }, 1.5);
+      tl.to("#hud", { opacity: 0, duration: 0.6, ease: "power1.in" }, 26.8);
+
+      // intro
+      tl.fromTo("#intro-scrim", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0.6);
+      tl.to("#intro-scrim", { opacity: 0, duration: 0.55, ease: "power1.in" }, 3.0);
+      tl.from("#intro .kicker", { opacity: 0, y: 24, duration: 0.7, ease: E }, 0.7);
+      tl.from("#intro .bar", { scaleX: 0, duration: 0.7, ease: E }, 0.85);
+      tl.from("#intro .t1 span", { yPercent: 105, duration: 0.9, ease: "expo.out" }, 1.0);
+      tl.from("#intro .t2 span", { yPercent: 105, duration: 0.9, ease: "expo.out" }, 1.3);
+      tl.from("#intro .sub", { opacity: 0, y: 20, duration: 0.7, ease: E }, 1.65);
+      tl.to("#intro", { opacity: 0, y: -40, duration: 0.5, ease: "power2.in" }, 3.05);
+
+      // spotter card
+      tl.from("#card", { opacity: 0, y: 80, duration: 0.7, ease: E }, 3.9);
+      tl.from("#card .accent", { scaleY: 0, transformOrigin: "50% 0%", duration: 0.6, ease: E }, 4.05);
+      tl.from("#card .head", { opacity: 0, x: -24, duration: 0.5, ease: E }, 4.15);
+      tl.from("#card .cell", { opacity: 0, x: -36, duration: 0.5, ease: E, stagger: 0.1 }, 4.25);
+      tl.fromTo("#card .h2", { opacity: 1 }, { opacity: 0.35, duration: 0.4, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, 5.0);
+      tl.to("#card", { opacity: 0, y: 60, duration: 0.4, ease: "power2.in" }, 6.6);
+
+      // QUEEN OF THE SKIES
+      tl.fromTo("#queen-scrim", { opacity: 0 }, { opacity: 0.85, duration: 0.6, ease: "power1.out" }, 7.85);
+      tl.to("#queen-scrim", { opacity: 0, duration: 0.5, ease: "power1.in" }, 10.9);
+      tl.from("#queen .qk", { opacity: 0, y: 24, duration: 0.6, ease: E }, 7.9);
+      tl.from("#queen .crown", { opacity: 0, scale: 0.3, rotation: -20, y: -30, duration: 0.6, ease: "back.out(2)" }, 8.1);
+      tl.from("#queen .q1 span", { yPercent: 105, duration: 0.8, ease: "expo.out" }, 8.05);
+      tl.from("#queen .q2 span", { yPercent: 105, scale: 1.1, duration: 0.9, ease: "expo.out" }, 8.15);
+      tl.from("#queen .chip", { opacity: 0, y: 20, scale: 0.9, duration: 0.4, ease: "back.out(1.8)", stagger: 0.2 }, 9.0);
+      tl.fromTo("#queen .q2 b", { textShadow: "0 6px 30px rgba(0,0,0,0.4)" }, { textShadow: "0 0 36px rgba(255,74,60,0.85)", duration: 0.15, ease: "none", yoyo: true, repeat: 1, immediateRender: false }, 8.3);
+      tl.fromTo("#queen .q2", { scale: 1 }, { scale: 1.04, duration: 2.6, ease: "none", immediateRender: false }, 8.4);
+      tl.to("#queen", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 10.95);
+
+      // V1 -> ROTATE
+      tl.from("#calls .rk", { opacity: 0, y: -20, duration: 0.35, ease: E }, 12.07);
+      tl.from("#calls .ladder", { opacity: 0, duration: 0.3, ease: E }, 12.13);
+      [["#c-v1", 12.5], ["#c-rot", 13.3]].forEach(([id, t], i) => {
+        tl.fromTo(id, { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power3.out", immediateRender: false }, t);
+        if (i === 0) tl.to(id, { opacity: 0, scale: 0.85, duration: 0.12, ease: "power1.in" }, t + 0.68);
+        tl.to("#calls .ladder i:nth-child(" + (i + 1) + ")", { backgroundColor: "#ff8000", boxShadow: "0 0 12px #ff8000", duration: 0.12, ease: "none" }, t);
+      });
+      tl.fromTo("#c-rot", { y: 0 }, { y: -18, duration: 0.6, ease: "power1.out", immediateRender: false }, 13.4);
+      tl.to("#calls", { opacity: 0, scale: 1.08, duration: 0.16, ease: "power2.in" }, 14.0);
+      tl.fromTo("#calls-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, 12.05);
+      tl.to("#calls-scrim", { opacity: 0, duration: 0.25, ease: "power1.in" }, 13.95);
+
+      // sound on: the score ducks, the four GEnx-2Bs take over through rotation and lift-off
+      tl.from("#sound", { opacity: 0, x: -30, duration: 0.45, ease: E }, 13.45);
+      document.querySelectorAll("#sound .bars i").forEach((b, i) => {
+        tl.fromTo(b, { scaleY: 0.25 }, { scaleY: 0.55 + 0.45 * ((i * 37) % 10) / 10, duration: 0.13 + 0.03 * (i % 4), ease: "sine.inOut", repeat: 25, yoyo: true }, 13.45 + i * 0.03);
+      });
+      tl.to("#sound", { opacity: 0, x: -20, duration: 0.3, ease: "power2.in" }, 17.65);
+
+      // LIFT-OFF (main gear off at ~16.1 s)
+      tl.fromTo("#lo-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, 16.05);
+      tl.from("#liftoff .lo-text", { opacity: 0, scale: 1.4, filter: "blur(12px)", duration: 0.45, ease: "expo.out" }, 16.1);
+      tl.from("#liftoff .lo-line", { scaleX: 0, duration: 0.55, ease: E, transformOrigin: "50% 50%" }, 16.22);
+      tl.from("#liftoff .lo-sub", { opacity: 0, y: 16, duration: 0.5, ease: E }, 16.4);
+      tl.fromTo("#liftoff .lo-text", { y: 0 }, { y: -26, duration: 1.7, ease: "none", immediateRender: false }, 16.2);
+      tl.to("#liftoff", { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, 17.7);
+      tl.to("#lo-scrim", { opacity: 0, duration: 0.4, ease: "power1.in" }, 17.7);
+
+      // camera flash on the climb-out -> freeze-frame + airline card
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: 0.05, ease: "none" }, 20.1);
+      tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 20.15);
+      tl.fromTo("#photo-img", { scale: 1.0 }, { scale: 1.06, duration: 2.2, ease: "none" }, 20.1);
+      tl.to("#photo-clip", { opacity: 0, duration: 0.25, ease: "power1.in" }, 22.05);
+      tl.from("#livery .lk", { opacity: 0, y: 20, scale: 1.12, duration: 0.6, ease: E }, 20.3);
+      tl.from("#livery .plate", { opacity: 0, scale: 0.86, y: 30, duration: 0.6, ease: "back.out(1.6)" }, 20.35);
+      tl.from("#livery .logo", { opacity: 0, scale: 0.6, rotation: -8, duration: 0.6, ease: "back.out(1.7)" }, 20.5);
+      tl.from("#livery .b0", { opacity: 0, x: 30, duration: 0.45, ease: E }, 20.55);
+      tl.from("#livery .b1", { opacity: 0, x: 30, duration: 0.45, ease: E }, 20.63);
+      tl.from("#livery .b2", { opacity: 0, x: 30, duration: 0.45, ease: E }, 20.72);
+      tl.from("#livery .ln", { opacity: 0, y: 16, duration: 0.4, ease: E }, 20.55);
+      tl.to("#livery", { opacity: 0, y: 40, duration: 0.22, ease: "power2.in" }, 22.08);
+
+      // SELAMAT JALAN
+      tl.fromTo("#depart-scrim", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.out" }, 22.3);
+      tl.to("#depart-scrim", { opacity: 0, duration: 0.5, ease: "power1.in" }, 26.95);
+      tl.from("#depart .a1", { opacity: 0, x: -30, duration: 0.6, ease: E }, 22.35);
+      tl.from("#depart .a2 .ch", { opacity: 0, y: 60, filter: "blur(8px)", duration: 0.5, ease: E, stagger: 0.05 }, 22.4);
+      tl.from("#depart .a3", { opacity: 0, y: 20, duration: 0.6, ease: E }, 23.2);
+      tl.from("#depart .bar", { scaleX: 0, duration: 0.6, ease: E }, 23.4);
+      tl.fromTo("#depart .a2", { scale: 1 }, { scale: 1.05, transformOrigin: "0% 50%", duration: 4.0, ease: "none", immediateRender: false }, 23.0);
+      tl.to("#depart", { opacity: 0, y: 30, duration: 0.45, ease: "power2.in" }, 26.95);
+
+      // closing (crossfade from the climb-away; the logo lands on the score's 28.1 s hit)
+      const C = 27.3;
+      tl.fromTo("#closing", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power1.inOut" }, C);
+      tl.from("#closing .glow", { opacity: 0, scale: 0.6, duration: 1.6, ease: E }, C + 0.6);
+      tl.from("#closing .badge", { opacity: 0, scale: 0.6, filter: "blur(14px)", duration: 1.0, ease: "back.out(1.5)" }, C + 0.55);
+      tl.from("#closing .ring1", { opacity: 0, scale: 0.8, duration: 1.0, ease: E }, C + 0.8);
+      tl.from("#closing .ring2", { opacity: 0, scale: 0.85, duration: 1.2, ease: E }, C + 1.0);
+      tl.fromTo("#closing .sheen", { x: 0 }, { x: 1500, duration: 1.1, ease: EI }, C + 1.6);
+      tl.from("#closing .name", { opacity: 0, y: 40, duration: 0.8, ease: "expo.out" }, C + 1.55);
+      tl.from("#closing .line", { scaleX: 0, duration: 0.8, ease: E }, C + 1.85);
+      tl.from("#closing .tagline", { opacity: 0, y: 16, duration: 0.7, ease: E }, C + 2.05);
+      tl.from("#closing .follow", { opacity: 0, y: 16, duration: 0.7, ease: E }, C + 2.95);
+      tl.from("#closing .credit", { opacity: 0, duration: 0.8, ease: E }, C + 3.3);
+      tl.fromTo("#closing .follow span", { opacity: 1 }, { opacity: 0.45, duration: 0.6, ease: "sine.inOut", repeat: 1, yoyo: true, immediateRender: false }, C + 3.8);
+      // second sheen + soft punch on the score's final hit (32.1 s)
+      tl.fromTo("#closing .sheen", { x: 0 }, { x: 1500, duration: 1.1, ease: EI, immediateRender: false }, 32.05);
+      tl.fromTo("#closing .ring1", { boxShadow: "0 0 0 rgba(255,128,0,0)" }, { boxShadow: "0 0 40px rgba(255,128,0,0.8)", duration: 0.15, ease: "none", yoyo: true, repeat: 1, immediateRender: false }, 32.1);
+      tl.fromTo("#closing .badge img", { scale: 1 }, { scale: 1.06, duration: 5.2, ease: "none" }, C + 1.4);
+      tl.to("#closing .ring1", { scale: 1.06, opacity: 0.35, duration: 4.6, ease: "sine.inOut" }, C + 1.9);
+      ["#p0", "#p1", "#p2", "#p3", "#p4", "#p5", "#p6", "#p7"].forEach((p, i) => {
+        tl.fromTo(p, { opacity: 0, y: 0 }, { opacity: 0.35 + 0.05 * (i % 4), y: -60 - 14 * (i % 4), duration: 5.2, ease: "none" }, C + 0.6 + i * 0.12);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
