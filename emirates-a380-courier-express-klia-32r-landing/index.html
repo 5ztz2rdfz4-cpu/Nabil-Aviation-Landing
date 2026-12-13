@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("assets/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+
+      /* Nabil Aviation house palette (same as the Etihad / Emirates / Antonov / Lufthansa / Malaysia edits)
+         + Emirates red and the kraft-brown of the Courier Express "cardboard box" livery */
+      :root {
+        --navy: #0b1424;
+        --navy-2: #13203a;
+        --papaya: #ff8000;
+        --gold: #d9ab3f;
+        --ek-red: #ff3b30;
+        --kraft: #d4ad72;
+        --kraft-2: #b98d52;
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.72);
+        --font-display: "Barlow Condensed", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+      .layer { position: absolute; inset: 0; }
+
+      /* ---------- footage (zoom/track baked in by scripts/reframe.py) ---------- */
+      #shake { position: absolute; inset: 0; }
+      #footage { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+      .grade-top { background: linear-gradient(180deg, rgba(5, 10, 20, 0.62) 0%, rgba(5, 10, 20, 0.18) 22%, rgba(5, 10, 20, 0) 34%); }
+      .grade-bottom { background: linear-gradient(0deg, rgba(5, 10, 20, 0.78) 0%, rgba(5, 10, 20, 0.35) 20%, rgba(5, 10, 20, 0) 36%); }
+      .vignette { background: radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.38) 100%); }
+      .warm { background: linear-gradient(180deg, rgba(255, 170, 80, 0.08) 0%, rgba(255, 170, 80, 0) 45%); mix-blend-mode: soft-light; }
+
+      /* ---------- viewfinder HUD ---------- */
+      .corner { position: absolute; width: 54px; height: 54px; border-color: rgba(255, 255, 255, 0.55); border-style: solid; border-width: 0; }
+      .c-tl { top: 150px; left: 56px; border-top-width: 3px; border-left-width: 3px; }
+      .c-tr { top: 150px; right: 56px; border-top-width: 3px; border-right-width: 3px; }
+      .c-bl { bottom: 150px; left: 56px; border-bottom-width: 3px; border-left-width: 3px; }
+      .c-br { bottom: 150px; right: 56px; border-bottom-width: 3px; border-right-width: 3px; }
+
+      #wm { position: absolute; top: 196px; right: 92px; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 26px; border-radius: 70px; background: rgba(8, 15, 30, 0.6); border: 1px solid rgba(255,255,255,0.14); }
+      #wm img { width: 104px; height: 104px; border-radius: 50%; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+      #wm .wm-text { text-align: right; font-family: var(--font-display); line-height: 0.95; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+      #wm .wm-1 { font-size: 34px; font-weight: 800; letter-spacing: 0.06em; }
+      #wm .wm-2 { font-size: 28px; font-weight: 600; letter-spacing: 0.32em; color: var(--papaya); margin-top: 4px; }
+
+      #tag { position: absolute; top: 226px; left: 92px; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 40px; background: rgba(8, 15, 30, 0.6); border: 1px solid rgba(255,255,255,0.14); font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.18em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+      #tag .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 14px var(--papaya); }
+
+      /* ---------- intro title ---------- */
+      #intro { position: absolute; left: 96px; right: 96px; top: 400px; }
+      #intro-scrim, #arrival-scrim { opacity: 0; }
+      .scrim-top { background: linear-gradient(180deg, rgba(8, 15, 30, 0.86) 0%, rgba(8, 15, 30, 0.7) 30%, rgba(8, 15, 30, 0.35) 44%, rgba(8, 15, 30, 0) 56%); }
+      .scrim-bottom { background: linear-gradient(0deg, rgba(8, 15, 30, 0.9) 0%, rgba(8, 15, 30, 0.7) 28%, rgba(8, 15, 30, 0.3) 40%, rgba(8, 15, 30, 0) 50%); }
+      #intro .kicker { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.34em; color: var(--muted); }
+      #intro .bar { width: 120px; height: 6px; background: var(--papaya); margin: 26px 0 22px; transform-origin: left center; }
+      #intro .t1, #intro .t2 { overflow: hidden; }
+      #intro .t1 span, #intro .t2 span { display: inline-block; font-family: var(--font-display); font-weight: 800; line-height: 0.92; letter-spacing: 0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); }
+      #intro .t1 span { font-size: 148px; }
+      #intro .t2 span { font-size: 148px; color: var(--papaya); }
+      #intro .sub { margin-top: 26px; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+
+      /* ---------- spotter info card ---------- */
+      #card { position: absolute; left: 72px; right: 72px; bottom: 280px; padding: 34px 44px 30px; border-radius: 28px;
+              background: linear-gradient(135deg, rgba(11, 20, 36, 0.82), rgba(19, 32, 58, 0.72)); border: 1.5px solid rgba(255, 255, 255, 0.16);
+              box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+      #card .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--papaya), var(--gold)); }
+      #card .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+      #card .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+      #card .cell { padding: 14px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+      #card .cell.full { grid-column: 1 / span 2; }
+      #card .cell .k { display: block; margin-bottom: 4px; }
+      #card .cell .v { text-align: left; display: block; }
+      #card .head .h1 { font-family: var(--font-display); font-weight: 800; font-size: 44px; letter-spacing: 0.12em; }
+      #card .head .h2 { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.24em; color: var(--papaya); }
+      #card .k { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.26em; color: var(--muted); }
+      #card .v { font-family: var(--font-display); font-weight: 700; font-size: 44px; letter-spacing: 0.02em; }
+      #card .v.hi { color: var(--papaya); letter-spacing: 0.08em; }
+
+      /* ---------- COURIER EXPRESS callout (packing tape + speed lines) ---------- */
+      #cx-scrim { background: radial-gradient(ellipse 80% 26% at 50% 30%, rgba(8, 15, 30, 0.74) 0%, rgba(8, 15, 30, 0.36) 55%, rgba(8, 15, 30, 0) 100%); opacity: 0; }
+      #cx { position: absolute; left: 0; right: 0; top: 370px; display: flex; flex-direction: column; align-items: center; }
+      #cx .ck { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: 32px; letter-spacing: 0.34em; margin-right: -0.34em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+      #cx .ck i { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--ek-red); box-shadow: 0 0 12px rgba(255, 59, 48, 0.7); margin-right: 0.2em; }
+      #cx .stage { position: relative; margin-top: 14px; width: 1080px; display: flex; flex-direction: column; align-items: center; }
+      #cx .tape { position: absolute; left: -80px; width: 1240px; top: 352px; height: 72px; transform: rotate(-4deg); transform-origin: 50% 50%;
+                  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 2px, rgba(0,0,0,0) 2px 9px), linear-gradient(180deg, #e0bd84 0%, var(--kraft) 45%, var(--kraft-2) 100%);
+                  border-top: 2px solid rgba(255, 240, 210, 0.55); border-bottom: 2px solid rgba(90, 60, 25, 0.5);
+                  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); clip-path: inset(0 100% 0 0);
+                  display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+      #cx .tape span { font-family: var(--font-display); font-weight: 800; font-size: 34px; letter-spacing: 0.24em; color: #c8102e; opacity: 0.9; }
+      #cx .big { position: relative; font-family: var(--font-display); font-weight: 800; font-size: 200px; line-height: 0.92; letter-spacing: 0.04em; text-shadow: 0 8px 36px rgba(0, 0, 0, 0.5); }
+      #cx .exp { position: relative; display: flex; align-items: center; }
+      #cx .big2 { position: relative; font-family: var(--font-display); font-weight: 800; font-size: 152px; line-height: 0.95; letter-spacing: 0.08em; color: var(--ek-red); transform: skewX(-10deg); text-shadow: 0 6px 26px rgba(0, 0, 0, 0.55); }
+      #cx .speed { position: absolute; right: 100%; top: 50%; margin-right: 18px; width: 220px; height: 90px; margin-top: -45px; }
+      #cx .speed i { position: absolute; right: 0; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgba(255,59,48,0), var(--ek-red)); }
+      #cx .speed i:nth-child(1) { top: 10px; width: 150px; } #cx .speed i:nth-child(2) { top: 40px; width: 210px; } #cx .speed i:nth-child(3) { top: 70px; width: 120px; }
+
+      /* ---------- parcel tracking panel ---------- */
+      #trk { position: absolute; left: 84px; right: 84px; top: 390px; padding: 26px 36px 20px; border-radius: 26px;
+             background: linear-gradient(135deg, rgba(11, 20, 36, 0.84), rgba(19, 32, 58, 0.74)); border: 1.5px solid rgba(255, 255, 255, 0.16);
+             box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+      #trk .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--kraft), var(--papaya)); }
+      #trk .th { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+      #trk .th .t { font-family: var(--font-display); font-weight: 800; font-size: 40px; letter-spacing: 0.14em; }
+      #trk .th .t span { display: block; font-weight: 600; font-size: 28px; letter-spacing: 0.26em; color: var(--muted); margin-top: 2px; }
+      #trk .bc { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+      #trk .bars { width: 250px; height: 44px; background: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 6px, #fff 6px 7px, transparent 7px 11px, #fff 11px 16px, transparent 16px 18px, #fff 18px 19px, transparent 19px 23px); opacity: 0.85; }
+      #trk .bc b { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: 0.3em; color: var(--papaya); }
+      #trk .rows { position: relative; padding-top: 8px; }
+      #trk .rail { position: absolute; left: 21px; top: 44px; bottom: 44px; width: 3px; background: rgba(255, 255, 255, 0.25); transform-origin: 50% 0%; }
+      #trk .row { position: relative; display: flex; align-items: center; gap: 26px; padding: 12px 0; }
+      #trk .ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--papaya); box-shadow: 0 0 16px rgba(255, 128, 0, 0.5); }
+      #trk .ic svg { width: 26px; height: 26px; }
+      #trk .row.live .ic { background: var(--navy); border: 3px solid var(--papaya); }
+      #trk .row.live .ic i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 14px var(--papaya); }
+      #trk .rt { font-family: var(--font-display); font-weight: 800; font-size: 42px; letter-spacing: 0.06em; line-height: 1; }
+      #trk .rs { display: block; margin-top: 4px; font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.16em; color: var(--muted); }
+      #trk .row.live .rt { color: var(--papaya); }
+
+      /* ---------- special livery (camera flash -> still) ---------- */
+      #flash { background: #fff; opacity: 0; }
+      #photo-img { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 55%; }
+      #photo-clip .grade-bottom { background: linear-gradient(0deg, rgba(5, 10, 20, 0.92) 0%, rgba(5, 10, 20, 0.6) 26%, rgba(5, 10, 20, 0) 42%); }
+      #livery { position: absolute; left: 0; right: 0; top: 1270px; display: flex; flex-direction: column; align-items: center; }
+      #livery .lk { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: 0.4em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+      #livery .cam { width: 34px; height: 34px; }
+      #livery .plate { margin-top: 22px; width: 900px; display: flex; flex-direction: column; align-items: center; padding: 28px 40px 24px; border-radius: 26px; background: rgba(11, 20, 36, 0.86); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4); overflow: hidden; position: relative; }
+      #livery .plate .kr { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: repeating-linear-gradient(90deg, var(--kraft) 0 40px, var(--kraft-2) 40px 46px); }
+      #livery .brand { display: flex; align-items: center; gap: 34px; }
+      #livery .logo { flex: none; width: 210px; height: 158px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; }
+      #livery .logo img { display: block; max-width: 100%; max-height: 100%; }
+      #livery .bt { display: flex; flex-direction: column; }
+      #livery .b1 { font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: 0.92; letter-spacing: 0.04em; }
+      #livery .b1 span { color: var(--ek-red); }
+      #livery .b2 { margin-top: 8px; font-family: var(--font-display); font-weight: 700; font-size: 36px; letter-spacing: 0.2em; color: var(--papaya); }
+      #livery .ln { margin-top: 22px; padding-top: 18px; width: 800px; text-align: center; border-top: 1px solid rgba(255,255,255,0.14); font-family: var(--font-display); font-weight: 700; font-size: 40px; letter-spacing: 0.14em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+      #livery .ln b { color: var(--papaya); font-weight: 800; }
+
+      /* ---------- sound-on engine meter ---------- */
+      #sound { position: absolute; left: 96px; top: 400px; display: flex; align-items: center; gap: 18px; padding: 14px 26px 14px 20px; border-radius: 40px; background: rgba(8, 15, 30, 0.62); border: 1px solid rgba(255,255,255,0.16); }
+      #sound .bars { display: flex; align-items: center; gap: 5px; height: 40px; }
+      #sound .bars i { display: block; width: 6px; height: 40px; border-radius: 3px; background: var(--papaya); transform-origin: 50% 50%; }
+      #sound .st { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.2em; line-height: 1.05; }
+      #sound .st span { display: block; font-weight: 600; font-size: 28px; letter-spacing: 0.24em; color: var(--muted); }
+
+      /* ---------- arrival ---------- */
+      #arrival { position: absolute; left: 96px; right: 96px; bottom: 400px; }
+      #arrival .a1 { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.34em; color: #ff9a3c; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+      #arrival .a2 { margin-top: 10px; font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 0.95; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+      #arrival .a2 .ch { display: inline-block; }
+      #arrival .a3 { margin-top: 16px; font-size: 28px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+      #arrival .bar { width: 120px; height: 6px; margin-top: 26px; background: var(--papaya); transform-origin: left center; }
+
+      /* ---------- DELIVERED rubber stamp ---------- */
+      #dl-scrim { background: radial-gradient(ellipse 80% 24% at 50% 30%, rgba(8, 15, 30, 0.66) 0%, rgba(8, 15, 30, 0.3) 55%, rgba(8, 15, 30, 0) 100%); opacity: 0; }
+      #dl { position: absolute; left: 0; right: 0; top: 380px; display: flex; flex-direction: column; align-items: center; }
+      #dl .dk { display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-radius: 30px; background: rgba(8, 15, 30, 0.62); border: 1px solid rgba(255,255,255,0.16);
+                font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: 0.3em; }
+      #dl .dk .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 12px var(--papaya); }
+      #dl .stamp { position: relative; margin-top: 34px; padding: 10px 46px 6px; border: 9px solid var(--ek-red); border-radius: 22px; color: var(--ek-red);
+                   background: rgba(11, 20, 36, 0.5); transform: rotate(-7deg); box-shadow: 0 0 40px rgba(255, 59, 48, 0.25); }
+      #dl .stamp::before { content: ""; position: absolute; inset: 7px; border: 3px solid rgba(255, 59, 48, 0.85); border-radius: 12px; }
+      #dl .stamp .s1 { font-family: var(--font-display); font-weight: 800; font-size: 170px; line-height: 1; letter-spacing: 0.06em; margin-right: -0.06em; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); }
+      #dl .ring { position: absolute; left: 50%; top: 50%; width: 900px; height: 320px; margin: -160px 0 0 -450px; border-radius: 40px; border: 4px solid rgba(255, 59, 48, 0.8); opacity: 0; }
+      #dl .ds { margin-top: 40px; display: flex; align-items: center; gap: 16px; font-family: var(--font-display); font-weight: 800; font-size: 60px; letter-spacing: 0.08em; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55); }
+      #dl .ds svg { width: 54px; height: 54px; }
+      #dl .ds b { color: var(--papaya); }
+      #dl .dd { margin-top: 8px; font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: 0.26em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+
+      /* ---------- closing ---------- */
+      #closing { background: radial-gradient(ellipse 80% 55% at 50% 44%, #1b2c4d 0%, #0b1424 55%, #050a14 100%); }
+      #closing .glow { position: absolute; left: 50%; top: 820px; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%;
+                       background: radial-gradient(circle, rgba(255, 128, 0, 0.32) 0%, rgba(255, 128, 0, 0.08) 38%, rgba(255, 128, 0, 0) 66%); }
+      #closing .ring { position: absolute; left: 50%; top: 820px; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%; border: 3px solid rgba(255, 128, 0, 0.75); }
+      #closing .ring2 { width: 780px; height: 780px; margin: -390px 0 0 -390px; border: 1.5px solid rgba(255, 255, 255, 0.28); }
+      #closing .badge { position: absolute; left: 50%; top: 820px; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6); }
+      #closing .badge img { width: 100%; height: 100%; display: block; }
+      #closing .sheen { position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; transform: rotate(18deg);
+                        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%); }
+      #closing .name { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 112px; letter-spacing: 0.16em; }
+      #closing .name b { color: var(--papaya); font-weight: 800; }
+      #closing .line { position: absolute; left: 50%; top: 1385px; width: 420px; height: 4px; margin-left: -210px; background: linear-gradient(90deg, rgba(255,128,0,0), var(--papaya), rgba(255,128,0,0)); }
+      #closing .tagline { position: absolute; left: 0; right: 0; top: 1420px; text-align: center; font-size: 32px; font-weight: 500; letter-spacing: 0.16em; color: var(--muted); }
+      #closing .follow { position: absolute; left: 0; right: 0; top: 1600px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 34px; letter-spacing: 0.3em; }
+      #closing .follow span { color: var(--papaya); }
+      #closing .credit { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font-size: 28px; letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.5); }
+      #closing .p { position: absolute; border-radius: 50%; background: var(--papaya); box-shadow: 0 0 10px var(--papaya); }
+
+      #fade-in, #fade-out { background: #000; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.5" data-fps="60" data-width="1080" data-height="1920">
+
+      <!-- Footage (silent: the cleaned engine track plays as its own audio clip). Raw media 3.5 s -> 36.8 s. -->
+      <div id="shake">
+        <video id="footage" class="clip" src="assets/video/a380-landing.mp4" data-start="0" data-duration="33.3" data-media-start="0" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="grade" class="clip" data-start="0" data-duration="33.3" data-track-index="1">
+        <div class="layer warm"></div>
+        <div class="layer vignette"></div>
+        <div class="layer grade-top"></div>
+        <div class="layer grade-bottom"></div>
+      </div>
+
+      <!-- Audio: real engine sound (road/wind rumble + hiss removed, A380 roar clarified) + ElevenLabs score + SFX.
+           The score is cut on its 2-second accents: music-a enters at its 5.0 s mark so the 16.0 s drop lands on the
+           11.0 s COURIER EXPRESS slam and a phrase hit on the 19.0 s camera flash; music-b picks up its 22.0 s accent at
+           23.0 s, ducks for the SOUND ON beat, comes back on the 29.0 s DELIVERED stamp and decays out on the logo. -->
+      <audio id="engine" src="assets/audio/engine.wav" data-start="0" data-duration="33.3" data-media-start="3.5" data-track-index="20" data-volume="1.25" data-fade-in="0.3" data-fade-out="1.2" data-has-audio="true"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":25.0,"v":1},{"t":25.5,"v":1.15},{"t":28.6,"v":1.15},{"t":29.2,"v":1},{"t":33.3,"v":1}]}]}'></audio>
+      <audio id="music-a" src="assets/audio/music.mp3" data-start="0" data-duration="23.0" data-media-start="5.0" data-track-index="21" data-volume="1" data-fade-in="0.15" data-fade-out="0.06" data-has-audio="true"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.55},{"t":4.5,"v":0.5},{"t":10.9,"v":0.52},{"t":11.05,"v":0.34},{"t":14.9,"v":0.3},{"t":18.9,"v":0.3},{"t":19.05,"v":0.42},{"t":20.9,"v":0.42},{"t":21.05,"v":0.48},{"t":23.0,"v":0.48}]}]}'></audio>
+      <audio id="music-b" src="assets/audio/music.mp3" data-start="23.0" data-duration="12.5" data-media-start="22.0" data-track-index="22" data-volume="1" data-fade-in="0.06" data-fade-out="1.0" data-has-audio="true"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.48},{"t":2.0,"v":0.46},{"t":2.45,"v":0.1},{"t":5.6,"v":0.1},{"t":5.95,"v":0.62},{"t":9.9,"v":0.62},{"t":10.0,"v":1},{"t":12.5,"v":1}]}]}'></audio>
+      <audio id="sfx-intro-whoosh" src="assets/audio/whoosh2.mp3" data-start="0.45" data-duration="1.5" data-track-index="23" data-volume="0.5"></audio>
+      <audio id="sfx-intro-tick" src="assets/audio/tick.mp3" data-start="1.7" data-duration="0.5" data-track-index="24" data-volume="0.35"></audio>
+      <audio id="sfx-card-whoosh" src="assets/audio/whoosh1.mp3" data-start="4.85" data-duration="2" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="sfx-row1" src="assets/audio/tick.mp3" data-start="5.6" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-row2" src="assets/audio/tick.mp3" data-start="5.85" data-duration="0.5" data-track-index="25" data-volume="0.3"></audio>
+      <audio id="sfx-row3" src="assets/audio/tick.mp3" data-start="6.1" data-duration="0.5" data-track-index="24" data-volume="0.3"></audio>
+      <audio id="sfx-cx-riser" src="assets/audio/riser.mp3" data-start="8.96" data-duration="2.04" data-track-index="26" data-volume="0.32"></audio>
+      <audio id="sfx-cx-tape" src="assets/audio/tape.mp3" data-start="10.62" data-duration="1.24" data-track-index="25" data-volume="0.55"></audio>
+      <audio id="sfx-cx-boom" src="assets/audio/boom.mp3" data-start="11.0" data-duration="3" data-track-index="27" data-volume="0.42" data-fade-out="1.2"></audio>
+      <audio id="sfx-cx-whoosh" src="assets/audio/whoosh1.mp3" data-start="10.95" data-duration="2" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="sfx-trk-whoosh" src="assets/audio/whoosh2.mp3" data-start="14.65" data-duration="1.5" data-track-index="23" data-volume="0.3"></audio>
+      <audio id="sfx-trk-1" src="assets/audio/tick.mp3" data-start="15.0" data-duration="0.45" data-track-index="24" data-volume="0.32"></audio>
+      <audio id="sfx-trk-2" src="assets/audio/tick.mp3" data-start="15.5" data-duration="0.45" data-track-index="25" data-volume="0.34"></audio>
+      <audio id="sfx-trk-3" src="assets/audio/tick.mp3" data-start="16.0" data-duration="0.5" data-track-index="24" data-volume="0.4"></audio>
+      <audio id="sfx-shutter" src="assets/audio/shutter.mp3" data-start="19.0" data-duration="0.5" data-track-index="25" data-volume="0.9"></audio>
+      <audio id="sfx-flash-boom" src="assets/audio/boom.mp3" data-start="19.0" data-duration="2.2" data-track-index="27" data-volume="0.28" data-fade-out="1"></audio>
+      <audio id="sfx-livery-whoosh" src="assets/audio/whoosh2.mp3" data-start="19.3" data-duration="1.5" data-track-index="23" data-volume="0.45"></audio>
+      <audio id="sfx-arrival-whoosh" src="assets/audio/whoosh2.mp3" data-start="20.95" data-duration="1.5" data-track-index="24" data-volume="0.4"></audio>
+      <audio id="sfx-dl-riser" src="assets/audio/riser.mp3" data-start="26.96" data-duration="2.04" data-track-index="26" data-volume="0.26"></audio>
+      <audio id="sfx-dl-stamp" src="assets/audio/stamp.mp3" data-start="28.98" data-duration="1.02" data-track-index="25" data-volume="0.9"></audio>
+      <audio id="sfx-dl-boom" src="assets/audio/boom.mp3" data-start="29.0" data-duration="2.6" data-track-index="27" data-volume="0.34" data-fade-out="1.2"></audio>
+      <audio id="sfx-boom" src="assets/audio/boom.mp3" data-start="33.0" data-duration="5.5" data-track-index="28" data-volume="0.42" data-fade-out="1.5"></audio>
+      <!-- outro pad (ElevenLabs SFX + reverb tail) carries the logo ending after the score decays -->
+      <audio id="sfx-outro-pad" src="assets/audio/outro-pad.mp3" data-start="33.6" data-duration="4.9" data-track-index="29" data-volume="0.4" data-fade-in="0.4" data-fade-out="1.2"></audio>
+      <audio id="sfx-outro-whoosh" src="assets/audio/whoosh2.mp3" data-start="34.15" data-duration="1.5" data-track-index="24" data-volume="0.35"></audio>
+      <audio id="sfx-outro-tick" src="assets/audio/tick.mp3" data-start="35.05" data-duration="0.5" data-track-index="25" data-volume="0.35"></audio>
+
+      <!-- Freeze-frame on the shutter: the A380 broadside at its closest (raw 22.5 s) -->
+      <div id="photo-clip" class="clip" data-start="19.0" data-duration="2.1" data-track-index="10">
+        <img id="photo-img" src="assets/img/a380-still.jpg" alt="Emirates Airbus A380-800 A6-EET in Courier Express livery" />
+        <div class="layer vignette"></div>
+        <div class="layer grade-top"></div>
+        <div class="layer grade-bottom"></div>
+      </div>
+
+      <!-- Viewfinder HUD + watermark -->
+      <div id="hud" class="clip" style="z-index: 10" data-start="0.5" data-duration="32.4" data-track-index="2">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div id="tag"><div class="dot"></div><div>KLIA · RWY 32R</div></div>
+        <div id="wm">
+          <div class="wm-text"><div class="wm-1">NABIL</div><div class="wm-2">AVIATION</div></div>
+          <img src="assets/img/nabil_badge.png" alt="Nabil Aviation" />
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <div id="intro-clip" class="clip" data-start="0.6" data-duration="4.1" data-track-index="3">
+        <div class="layer scrim-top" id="intro-scrim"></div>
+        <div id="intro">
+          <div class="kicker">KUALA LUMPUR INTERNATIONAL AIRPORT</div>
+          <div class="bar"></div>
+          <div class="t1"><span>FINAL</span></div>
+          <div class="t2"><span>APPROACH</span></div>
+          <div class="sub">Runway 32R &nbsp;·&nbsp; Sepang, Malaysia</div>
+        </div>
+      </div>
+
+      <!-- Spotter card -->
+      <div id="card-clip" class="clip" data-start="4.9" data-duration="4.8" data-track-index="4">
+        <div id="card">
+          <div class="accent"></div>
+          <div class="head"><div class="h1">FLIGHT INFO</div><div class="h2">SPOTTED</div></div>
+          <div class="grid">
+            <div class="cell full"><span class="k">AIRCRAFT</span><span class="v">Airbus A380-800</span></div>
+            <div class="cell"><span class="k">REGISTRATION</span><span class="v hi">A6-EET</span></div>
+            <div class="cell"><span class="k">RUNWAY</span><span class="v">32R · KLIA</span></div>
+            <div class="cell"><span class="k">AIRLINE</span><span class="v">Emirates</span></div>
+            <div class="cell"><span class="k">LIVERY</span><span class="v">Courier Express</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COURIER EXPRESS callout on the 11.0 s music drop (packing tape rips across, EXPRESS speeds in) -->
+      <div id="cx-clip" class="clip" data-start="10.6" data-duration="3.7" data-track-index="5">
+        <div id="cx-scrim" class="layer"></div>
+        <div id="cx">
+          <div class="ck"><i></i>EMIRATES · SPECIAL LIVERY</div>
+          <div class="stage">
+            <div class="tape"><span>EMIRATES · COURIER EXPRESS · EMIRATES · COURIER EXPRESS · EMIRATES</span></div>
+            <div class="big">COURIER</div>
+            <div class="exp"><div class="speed"><i></i><i></i><i></i></div><div class="big2">EXPRESS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parcel tracking: departed Dubai -> in transit -> out for delivery on final -->
+      <div id="trk-clip" class="clip" data-start="14.6" data-duration="3.8" data-track-index="7">
+        <div id="trk">
+          <div class="accent"></div>
+          <div class="th">
+            <div class="t">SHIPMENT TRACKING<span>EMIRATES COURIER EXPRESS</span></div>
+            <div class="bc"><div class="bars"></div><b>A6-EET</b></div>
+          </div>
+          <div class="rows">
+            <div class="rail"></div>
+            <div class="row r1"><div class="ic"><svg viewBox="0 0 24 24"><path fill="none" stroke="#0b1424" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><div class="rt">DEPARTED</div><span class="rs">DUBAI · DXB</span></div></div>
+            <div class="row r2"><div class="ic"><svg viewBox="0 0 24 24"><path fill="none" stroke="#0b1424" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><div class="rt">IN TRANSIT</div><span class="rs">ABOVE THE CLOUDS</span></div></div>
+            <div class="row r3 live"><div class="ic"><i></i></div><div><div class="rt">OUT FOR DELIVERY</div><span class="rs">FINAL APPROACH · RUNWAY 32R</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Special livery card (over the freeze-frame) with camera flash -->
+      <div id="livery-clip" class="clip" style="z-index: 11" data-start="19.0" data-duration="2.1" data-track-index="6">
+        <div id="livery">
+          <div class="lk"><svg class="cam" viewBox="0 0 24 24"><path fill="#FF8000" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg>CAPTURED · SPECIAL LIVERY</div>
+          <div class="plate">
+            <div class="kr"></div>
+            <div class="brand">
+              <div class="logo"><img src="assets/img/emirates-logo.png" alt="Emirates" /></div>
+              <div class="bt"><div class="b1">COURIER <span>EXPRESS</span></div><div class="b2">SPECIAL LIVERY</div></div>
+            </div>
+            <div class="ln">A6-EET &nbsp;<b>·</b>&nbsp; AIRBUS A380-800</div>
+          </div>
+        </div>
+        <div id="flash" class="layer"></div>
+      </div>
+
+      <!-- Sound on: the score drops away, the four engines take over -->
+      <div id="sound-clip" class="clip" style="z-index: 12" data-start="25.3" data-duration="3.2" data-track-index="9">
+        <div id="sound">
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="st">SOUND ON<span>4 ENGINES · A380</span></div>
+        </div>
+      </div>
+
+      <!-- Arrival (on the 21.0 s music accent) -->
+      <div id="arrival-clip" class="clip" data-start="21.0" data-duration="7.0" data-track-index="8">
+        <div class="layer scrim-bottom" id="arrival-scrim"></div>
+        <div id="arrival">
+          <div class="a1">WELCOME TO</div>
+          <div class="a2"><span class="ch">K</span><span class="ch">U</span><span class="ch">A</span><span class="ch">L</span><span class="ch">A</span>&nbsp;<span class="ch">L</span><span class="ch">U</span><span class="ch">M</span><span class="ch">P</span><span class="ch">U</span><span class="ch">R</span></div>
+          <div class="a3">Emirates A380-800 &nbsp;·&nbsp; Landing Runway 32R</div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <!-- DELIVERED stamp as the A380 sinks behind the palms (29.0 s music hit) -->
+      <div id="dl-clip" class="clip" style="z-index: 12" data-start="28.8" data-duration="4.0" data-track-index="13">
+        <div id="dl-scrim" class="layer"></div>
+        <div id="dl">
+          <div class="dk"><div class="dot"></div>PARCEL STATUS</div>
+          <div class="stamp"><div class="s1">DELIVERED</div></div>
+          <div class="ring"></div>
+          <div class="ds"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FF8000"/><path fill="none" stroke="#0b1424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg>KUALA LUMPUR <b>·</b> KUL</div>
+          <div class="dd">EMIRATES COURIER EXPRESS · A6-EET</div>
+        </div>
+      </div>
+
+      <!-- Closing -->
+      <div id="closing" class="clip" style="z-index: 20" data-start="32.9" data-duration="5.6" data-track-index="11">
+        <div class="glow"></div>
+        <div id="p0" class="p" style="left:170px;top:1080px;width:6px;height:6px"></div>
+        <div id="p1" class="p" style="left:250px;top:520px;width:4px;height:4px"></div>
+        <div id="p2" class="p" style="left:330px;top:1210px;width:5px;height:5px"></div>
+        <div id="p3" class="p" style="left:860px;top:560px;width:6px;height:6px"></div>
+        <div id="p4" class="p" style="left:930px;top:1000px;width:4px;height:4px"></div>
+        <div id="p5" class="p" style="left:780px;top:1250px;width:5px;height:5px"></div>
+        <div id="p6" class="p" style="left:140px;top:760px;width:4px;height:4px"></div>
+        <div id="p7" class="p" style="left:960px;top:780px;width:5px;height:5px"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring1"></div>
+        <div class="badge"><img src="assets/img/nabil_badge.png" alt="Nabil Aviation" /><div class="sheen"></div></div>
+        <div class="name">NABIL <b>AVIATION</b></div>
+        <div class="line"></div>
+        <div class="tagline">AVIATION PHOTOGRAPHY &nbsp;·&nbsp; PLANESPOTTING</div>
+        <div class="follow">FOLLOW FOR MORE <span>LANDINGS</span></div>
+        <div class="credit">FILMED AT KLIA · MALAYSIA</div>
+      </div>
+
+      <!-- Fades -->
+      <div id="fade-in" class="clip" style="z-index: 30" data-start="0" data-duration="0.9" data-track-index="12"></div>
+      <div id="fade-out" class="clip" style="z-index: 30" data-start="37.5" data-duration="1" data-track-index="12"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out", EI = "power2.inOut";
+
+      // fade from / to black
+      tl.fromTo("#fade-in", { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power1.out" }, 0);
+      tl.fromTo("#fade-out", { opacity: 0 }, { opacity: 1, duration: 1, ease: "power1.in" }, 37.5);
+
+      // punch-in on the 11.0 s drop + engine-rumble shake (the push-in itself is baked into the footage)
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.05, duration: 0.18, ease: "power2.out" }, 11.0);
+      tl.to("#shake", { scale: 1, duration: 1.4, ease: "power2.inOut" }, 11.18);
+      tl.fromTo("#shake", { x: 0, y: 0 }, { x: 1.6, y: -1.2, duration: 0.07, ease: "sine.inOut", repeat: 25, yoyo: true }, 11.0);
+      tl.to("#shake", { x: 0, y: 0, duration: 0.2, ease: "power1.out" }, 12.85);
+      // smaller punch on the 21.0 s arrival accent, a rumble with the SOUND ON roar, a jolt on the stamp
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.03, duration: 0.15, ease: "power2.out", immediateRender: false }, 21.0);
+      tl.to("#shake", { scale: 1, duration: 1.0, ease: "power2.inOut" }, 21.15);
+      tl.fromTo("#shake", { x: 0, y: 0 }, { x: 1.1, y: -0.9, duration: 0.07, ease: "sine.inOut", repeat: 29, yoyo: true, immediateRender: false }, 25.8);
+      tl.to("#shake", { x: 0, y: 0, duration: 0.2, ease: "power1.out" }, 27.9);
+      tl.fromTo("#shake", { scale: 1 }, { scale: 1.035, duration: 0.12, ease: "power2.out", immediateRender: false }, 29.0);
+      tl.to("#shake", { scale: 1, duration: 0.9, ease: "power2.inOut" }, 29.12);
+      tl.fromTo("#shake", { x: 0, y: 0 }, { x: -2.2, y: 1.6, duration: 0.05, ease: "sine.inOut", repeat: 7, yoyo: true, immediateRender: false }, 29.0);
+      tl.to("#shake", { x: 0, y: 0, duration: 0.15, ease: "power1.out" }, 29.4);
+
+      // HUD
+      tl.from(".corner", { opacity: 0, scale: 1.4, duration: 0.8, ease: E, stagger: 0.06 }, 0.5);
+      tl.from("#tag", { opacity: 0, x: -30, duration: 0.7, ease: E }, 0.9);
+      tl.from("#wm", { opacity: 0, x: 30, duration: 0.7, ease: E }, 1.0);
+      tl.fromTo("#tag .dot", { opacity: 1 }, { opacity: 0.25, duration: 0.5, ease: "sine.inOut", repeat: 59, yoyo: true }, 1.5);
+      tl.to("#hud", { opacity: 0, duration: 0.6, ease: "power1.in" }, 32.3);
+
+      // intro
+      tl.fromTo("#intro-scrim", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0.6);
+      tl.to("#intro-scrim", { opacity: 0, duration: 0.6, ease: "power1.in" }, 4.05);
+      tl.from("#intro .kicker", { opacity: 0, y: 24, duration: 0.7, ease: E }, 0.7);
+      tl.from("#intro .bar", { scaleX: 0, duration: 0.7, ease: E }, 0.9);
+      tl.from("#intro .t1 span", { yPercent: 105, duration: 0.9, ease: "expo.out" }, 1.0);
+      tl.from("#intro .t2 span", { yPercent: 105, duration: 0.9, ease: "expo.out" }, 1.18);
+      tl.from("#intro .sub", { opacity: 0, y: 20, duration: 0.7, ease: E }, 1.6);
+      tl.to("#intro", { opacity: 0, y: -40, duration: 0.55, ease: "power2.in" }, 4.1);
+
+      // spotter card
+      tl.from("#card", { opacity: 0, y: 80, duration: 0.8, ease: E }, 4.95);
+      tl.from("#card .accent", { scaleY: 0, transformOrigin: "50% 0%", duration: 0.7, ease: E }, 5.15);
+      tl.from("#card .head", { opacity: 0, x: -24, duration: 0.6, ease: E }, 5.25);
+      tl.from("#card .cell", { opacity: 0, x: -36, duration: 0.6, ease: E, stagger: 0.12 }, 5.4);
+      tl.fromTo("#card .h2", { opacity: 1 }, { opacity: 0.35, duration: 0.45, ease: "sine.inOut", repeat: 7, yoyo: true, immediateRender: false }, 6.2);
+      tl.to("#card", { opacity: 0, y: 60, duration: 0.5, ease: "power2.in" }, 9.2);
+
+      // COURIER EXPRESS: packing tape rips across, COURIER slams on the drop, EXPRESS speeds in from the left
+      tl.fromTo("#cx-scrim", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 10.6);
+      tl.from("#cx .ck", { opacity: 0, y: 20, scale: 1.15, duration: 0.6, ease: E }, 10.65);
+      tl.fromTo("#cx .tape", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power3.out" }, 10.68);
+      tl.fromTo("#cx .tape span", { x: 0 }, { x: -60, duration: 3.6, ease: "none" }, 10.68);
+      tl.from("#cx .big", { opacity: 0, scale: 1.45, filter: "blur(14px)", duration: 0.5, ease: "expo.out" }, 11.0);
+      tl.from("#cx .big2", { opacity: 0, x: 260, filter: "blur(10px)", duration: 0.45, ease: "expo.out" }, 11.15);
+      tl.from("#cx .speed i", { scaleX: 0, transformOrigin: "100% 50%", opacity: 0, duration: 0.4, ease: E, stagger: 0.05 }, 11.2);
+      tl.to("#cx .speed i", { x: -40, opacity: 0.35, duration: 2.0, ease: "power1.out" }, 11.6);
+      tl.fromTo("#cx .big2", { scale: 1 }, { scale: 1.08, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 12.0);
+      tl.to("#cx", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 13.9);
+      tl.to("#cx-scrim", { opacity: 0, duration: 0.35, ease: "power1.in" }, 13.9);
+
+      // shipment tracking: rows tick in on the beat, OUT FOR DELIVERY pulses
+      tl.from("#trk", { opacity: 0, y: -40, duration: 0.6, ease: E }, 14.65);
+      tl.from("#trk .accent", { scaleY: 0, transformOrigin: "50% 0%", duration: 0.6, ease: E }, 14.8);
+      tl.from("#trk .th", { opacity: 0, x: -24, duration: 0.5, ease: E }, 14.8);
+      tl.from("#trk .bars", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.5, ease: E }, 14.9);
+      tl.from("#trk .rail", { scaleY: 0, duration: 1.2, ease: "power1.inOut" }, 15.0);
+      [".r1", ".r2", ".r3"].forEach((r, i) => {
+        tl.from("#trk " + r, { opacity: 0, x: -40, duration: 0.45, ease: E }, 15.0 + i * 0.5);
+        tl.from("#trk " + r + " .ic", { scale: 0.3, duration: 0.45, ease: "back.out(2.2)" }, 15.0 + i * 0.5);
+      });
+      tl.fromTo("#trk .r3 .ic i", { scale: 1, opacity: 1 }, { scale: 0.55, opacity: 0.45, duration: 0.35, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, 16.3);
+      tl.fromTo("#trk .r3 .rt", { opacity: 1 }, { opacity: 0.55, duration: 0.35, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, 16.3);
+      tl.to("#trk", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 18.0);
+
+      // camera flash at the closest point -> freeze-frame + special livery card
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: 0.05, ease: "none" }, 19.0);
+      tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 19.05);
+      tl.fromTo("#photo-img", { scale: 1.0 }, { scale: 1.06, duration: 2.1, ease: "none" }, 19.0);
+      tl.to("#photo-clip", { opacity: 0, duration: 0.25, ease: "power1.in" }, 20.85);
+      tl.from("#livery .lk", { opacity: 0, y: 20, scale: 1.12, duration: 0.6, ease: E }, 19.2);
+      tl.from("#livery .plate", { opacity: 0, scale: 0.86, y: 30, duration: 0.6, ease: "back.out(1.6)" }, 19.25);
+      tl.from("#livery .kr", { scaleX: 0, transformOrigin: "0% 50%", duration: 0.5, ease: E }, 19.35);
+      tl.from("#livery .logo", { opacity: 0, scale: 0.5, rotation: -12, duration: 0.6, ease: "back.out(1.7)" }, 19.4);
+      tl.from("#livery .b1", { opacity: 0, x: 30, duration: 0.45, ease: E }, 19.5);
+      tl.from("#livery .b2", { opacity: 0, x: 30, duration: 0.45, ease: E }, 19.6);
+      tl.from("#livery .ln", { opacity: 0, y: 16, duration: 0.4, ease: E }, 19.4);
+      tl.to("#livery", { opacity: 0, y: 40, duration: 0.22, ease: "power2.in" }, 20.88);
+
+      // sound on: the score dips, the four engines take over
+      tl.from("#sound", { opacity: 0, x: -30, duration: 0.45, ease: E }, 25.35);
+      document.querySelectorAll("#sound .bars i").forEach((b, i) => {
+        tl.fromTo(b, { scaleY: 0.25 }, { scaleY: 0.55 + 0.45 * ((i * 37) % 10) / 10, duration: 0.13 + 0.03 * (i % 4), ease: "sine.inOut", repeat: 15, yoyo: true }, 25.35 + i * 0.03);
+      });
+      tl.to("#sound", { opacity: 0, x: -20, duration: 0.3, ease: "power2.in" }, 28.15);
+
+      // arrival on the 21.0 s accent
+      tl.fromTo("#arrival-scrim", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.out" }, 21.0);
+      tl.to("#arrival-scrim", { opacity: 0, duration: 0.5, ease: "power1.in" }, 27.45);
+      tl.from("#arrival .a1", { opacity: 0, x: -30, duration: 0.6, ease: E }, 21.05);
+      tl.from("#arrival .a2 .ch", { opacity: 0, y: 60, filter: "blur(8px)", duration: 0.5, ease: E, stagger: 0.05 }, 21.1);
+      tl.from("#arrival .a3", { opacity: 0, y: 20, duration: 0.6, ease: E }, 21.8);
+      tl.from("#arrival .bar", { scaleX: 0, duration: 0.6, ease: E }, 22.0);
+      tl.fromTo("#arrival .a2", { scale: 1 }, { scale: 1.05, transformOrigin: "0% 50%", duration: 5.7, ease: "none", immediateRender: false }, 21.7);
+      tl.to("#arrival", { opacity: 0, y: 30, duration: 0.45, ease: "power2.in" }, 27.45);
+
+      // DELIVERED: the rubber stamp slams down on the 29.0 s hit
+      tl.fromTo("#dl-scrim", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 28.8);
+      tl.from("#dl .dk", { opacity: 0, y: -20, duration: 0.45, ease: E }, 28.82);
+      tl.fromTo("#dl .stamp", { opacity: 0, scale: 2.6, rotation: -18 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.18, ease: "power4.in", immediateRender: false }, 28.82);
+      tl.fromTo("#dl .stamp", { scale: 1 }, { scale: 1.04, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 29.0);
+      tl.fromTo("#dl .ring", { opacity: 0.9, scale: 0.6, rotation: -7 }, { opacity: 0, scale: 1.25, rotation: -7, duration: 0.6, ease: "power2.out", immediateRender: false }, 29.0);
+      tl.from("#dl .ds", { opacity: 0, y: 24, duration: 0.5, ease: E }, 29.3);
+      tl.from("#dl .ds svg", { scale: 0, rotation: -90, duration: 0.5, ease: "back.out(2)" }, 29.35);
+      tl.from("#dl .dd", { opacity: 0, y: 16, duration: 0.5, ease: E }, 29.55);
+      tl.to("#dl", { opacity: 0, y: -24, duration: 0.4, ease: "power2.in" }, 32.35);
+      tl.to("#dl-scrim", { opacity: 0, duration: 0.4, ease: "power1.in" }, 32.35);
+
+      // closing (crossfade into the 33.0 s boom as the score decays, logo lands right after)
+      tl.fromTo("#closing", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.inOut" }, 32.9);
+      tl.from("#closing .glow", { opacity: 0, scale: 0.6, duration: 1.6, ease: E }, 33.3);
+      tl.from("#closing .badge", { opacity: 0, scale: 0.6, filter: "blur(14px)", duration: 1.0, ease: "back.out(1.5)" }, 33.2);
+      tl.from("#closing .ring1", { opacity: 0, scale: 0.8, duration: 1.0, ease: E }, 33.45);
+      tl.from("#closing .ring2", { opacity: 0, scale: 0.85, duration: 1.2, ease: E }, 33.65);
+      tl.fromTo("#closing .sheen", { x: 0 }, { x: 1500, duration: 1.1, ease: EI }, 34.25);
+      tl.from("#closing .name", { opacity: 0, y: 40, duration: 0.8, ease: "expo.out" }, 34.2);
+      tl.from("#closing .line", { scaleX: 0, duration: 0.8, ease: E }, 34.5);
+      tl.from("#closing .tagline", { opacity: 0, y: 16, duration: 0.7, ease: E }, 34.7);
+      tl.from("#closing .follow", { opacity: 0, y: 16, duration: 0.7, ease: E }, 35.1);
+      tl.from("#closing .credit", { opacity: 0, duration: 0.8, ease: E }, 35.5);
+      tl.fromTo("#closing .follow span", { opacity: 1 }, { opacity: 0.45, duration: 0.6, ease: "sine.inOut", repeat: 3, yoyo: true, immediateRender: false }, 35.9);
+      tl.fromTo("#closing .badge img", { scale: 1 }, { scale: 1.05, duration: 4.2, ease: "none" }, 34.3);
+      tl.to("#closing .ring1", { scale: 1.06, opacity: 0.35, duration: 4.0, ease: "sine.inOut" }, 34.5);
+      ["#p0", "#p1", "#p2", "#p3", "#p4", "#p5", "#p6", "#p7"].forEach((p, i) => {
+        tl.fromTo(p, { opacity: 0, y: 0 }, { opacity: 0.35 + 0.05 * (i % 4), y: -50 - 12 * (i % 4), duration: 4.2, ease: "none" }, 33.3 + i * 0.12);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
