@@ -10,7 +10,7 @@ Aircraft: **RP-C7773**, "BOEING 777-300ER" (both readable on the rear fuselage, 
 | --- | --- |
 | 0–20.1 s | Raw footage 0–20.1 s (HLG HDR 4K60 → SDR, light grade), reframed by a virtual camera (`scripts/reframe.py`): ~3× on the far take-off roll with the crop kept above the other spotter's phone, easing out to 1.0× as the 777 fills the frame at rotation, then back in for the climb-out |
 | 0.6–3.6 s | KUALA LUMPUR INTERNATIONAL AIRPORT / CLEARED FOR **TAKEOFF** · Runway 32L |
-| 3.85–7.0 s | FLIGHT INFO card |
+| 3.85–7.0 s | FLIGHT INFO card (in the open sky, so the 777 below stays visible) |
 | 7.85–11.4 s | Tail sunburst + ASIA'S **FIRST** AIRLINE · 1941 with spec chips (2× GE90-115B · 73.9 m · MTOW 351.5 t) |
 | 12.05–14.2 s | TAKEOFF ROLL callouts: V1 → ROTATE (nose wheel up at ~13.3 s) |
 | 13.4–18 s | Score ducks out: SOUND ON · 2 × GE90-115B · TAKEOFF THRUST |
@@ -28,4 +28,4 @@ Audio
 - SFX (ElevenLabs, from the earlier edits): whoosh, tick, camera shutter, riser, boom, outro pad.
 
 Rebuild: `scripts/prepare_video.sh <raw .mov>` and `scripts/prepare_audio.sh <raw .mov>`, then
-`npx hyperframes render -o renders/final.mp4 --fps 60 --quality delivery --sdr`. Final render is in `../output/`.
+`npx hyperframes render -o renders/final.mp4 --fps 60 --video-bitrate 20M --sdr`. Final render is in `../output/`.
