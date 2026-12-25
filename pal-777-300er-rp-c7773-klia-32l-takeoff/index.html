@@ -62,7 +62,7 @@
       #intro { position: absolute; left: 96px; right: 96px; top: 400px; }
       #intro-scrim, #depart-scrim, #asia-scrim { opacity: 0; }
       .scrim-top { background: linear-gradient(180deg, rgba(8, 15, 30, 0.86) 0%, rgba(8, 15, 30, 0.7) 30%, rgba(8, 15, 30, 0.35) 44%, rgba(8, 15, 30, 0) 56%); }
-      .scrim-bottom { background: linear-gradient(0deg, rgba(8, 15, 30, 0.9) 0%, rgba(8, 15, 30, 0.7) 28%, rgba(8, 15, 30, 0.3) 40%, rgba(8, 15, 30, 0) 50%); }
+      .scrim-bottom { background: linear-gradient(0deg, rgba(8, 15, 30, 0.92) 0%, rgba(8, 15, 30, 0.84) 30%, rgba(8, 15, 30, 0.62) 39%, rgba(8, 15, 30, 0) 50%); }
       #intro .kicker { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.34em; color: var(--muted); }
       #intro .bar { width: 120px; height: 6px; background: var(--papaya); margin: 26px 0 22px; transform-origin: left center; }
       #intro .t1, #intro .t2 { overflow: hidden; }
@@ -72,7 +72,7 @@
       #intro .sub { margin-top: 26px; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
 
       /* ---------- spotter info card ---------- */
-      #card { position: absolute; left: 72px; right: 72px; bottom: 280px; padding: 34px 44px 30px; border-radius: 28px;
+      #card { position: absolute; left: 72px; right: 72px; top: 400px; /* in the open sky: the 777 rolls just below it */ padding: 34px 44px 30px; border-radius: 28px;
               background: linear-gradient(135deg, rgba(11, 20, 36, 0.82), rgba(19, 32, 58, 0.72)); border: 1.5px solid rgba(255, 255, 255, 0.16);
               box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
       #card .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--papaya), var(--pal-red)); }
@@ -149,7 +149,7 @@
       #liftoff .lo-sub b { color: #ff9a3c; }
 
       /* ---------- departure ---------- */
-      #depart { position: absolute; left: 96px; right: 96px; bottom: 400px; }
+      #depart { position: absolute; left: 96px; right: 96px; bottom: 370px; }
       #depart .a1 { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.34em; color: #ff9a3c; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
       #depart .a2 { margin-top: 10px; font-family: var(--font-display); font-weight: 800; font-size: 142px; line-height: 0.92; white-space: nowrap; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
       #depart .a2 .ch { display: inline-block; }
@@ -429,12 +429,12 @@
       tl.to("#intro", { opacity: 0, y: -40, duration: 0.5, ease: "power2.in" }, 3.05);
 
       // spotter card
-      tl.from("#card", { opacity: 0, y: 80, duration: 0.7, ease: E }, 3.9);
+      tl.from("#card", { opacity: 0, y: -60, duration: 0.7, ease: E }, 3.9);
       tl.from("#card .accent", { scaleY: 0, transformOrigin: "50% 0%", duration: 0.6, ease: E }, 4.05);
       tl.from("#card .head", { opacity: 0, x: -24, duration: 0.5, ease: E }, 4.15);
       tl.from("#card .cell", { opacity: 0, x: -36, duration: 0.5, ease: E, stagger: 0.1 }, 4.25);
       tl.fromTo("#card .h2", { opacity: 1 }, { opacity: 0.35, duration: 0.4, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, 5.0);
-      tl.to("#card", { opacity: 0, y: 60, duration: 0.4, ease: "power2.in" }, 6.6);
+      tl.to("#card", { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, 6.6);
 
       // ASIA'S FIRST AIRLINE: the tail's sun rises, its rays fan out
       tl.fromTo("#asia-scrim", { opacity: 0 }, { opacity: 0.9, duration: 0.6, ease: "power1.out" }, 7.85);
